@@ -1,6 +1,6 @@
 /* Service worker - Mon agenda
    Pour publier une mise à jour : change le numéro de VERSION ci-dessous. */
-const VERSION = 'v66';
+const VERSION = 'v67';
 const CACHE = 'agenda-' + VERSION;
 const FONTS = 'agenda-fonts';
 const SHELL = [
@@ -25,10 +25,12 @@ const SHELL = [
   './app-photos-tab.js',
   './app-day3.js',
   './app-cover.js',
+  './app-mylife.js',
   './img-cover.webp',
   './img-code.webp',
   './img-photos-banner.webp',
   './img-dream-banner.webp',
+  './img-day-default.webp',
   './img-act-aq.webp',
   './img-act-et.webp',
   './img-act-fx.webp',

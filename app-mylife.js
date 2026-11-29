@@ -1,7 +1,6 @@
 /* v67 : onglet "My life" (ex Photos), photos du Dream board déplaçables, image par défaut de la page du jour.
+   v70 : Dream board limité à 2027 (2026 est dans Memories).
    v69 : onglet Memories (années précédentes) : bandeau "Memories" et pastilles d'années comme le Dream board.
-   v71 : date plus grande, jour plus petit dans la Polaroid.
-   v70 : image par défaut remise dans la Polaroid de la page du jour (app-day3.js).
    Fichier chargé en dernier (après app-cover.js). Tout est dans un try/catch : en cas d'erreur, le reste de l'app n'est pas touché. */
 (function(){
   'use strict';
@@ -28,6 +27,8 @@
     var _vp=visionPage;
     visionPage=function(){
       var h=_vp(),n=0;
+      /* v70 : le Dream board ne garde que 2027 (le tableau 2026 est dans Memories) */
+      if(!isPast())h=h.replace(/<button class="[^"]*" onclick="vbSetY\((?!2027\))\d+\)">\d+<\/button>/g,'');
       if(typeof VB==='undefined'||!VB.p||VB.p.length<2)return h;
       if(VBO){
         h=h.replace(/<figure class="pol"([^>]*)>/g,function(m,a){
@@ -45,19 +46,6 @@
       return r;
     };
 
-    /* 3. Page du jour : sans photo, l'image par défaut remplace "Ajouter une photo" dans la Polaroid.
-          L'appareil photo reste en haut à gauche ; dès qu'une photo est ajoutée, elle prend la place de l'image. */
-    var _dp=dayPage;
-    dayPage=function(){
-      var h=_dp();
-      try{
-        return h.replace(/<label class="dpm dpm0">[\s\S]*?<\/label>/,function(m){
-          var inner=m.replace('<label class="dpm dpm0">','').replace(/<span>[^<]*<\/span>/,'').replace('</label>','');
-          return '<div class="dpm dpmd"><img class="dpdi" src="img-day-default.webp" alt=""><label class="dcam" aria-label="Ajouter une photo">'+inner+'</label></div>';
-        });
-      }catch(e){return h}
-    };
-
     /* 4. Memories (années précédentes) : bandeau encadré "Memories" à la place du grand titre,
           pastilles d'années au style verre du Dream board (classe vby), sans le titre ni la phrase d'intention */
     var BAN='<div class="mmban"><b>Memories</b></div>';
@@ -71,18 +59,13 @@
       return h;
     };
 
+    /* 3. Page du jour sans photo : image par défaut en Polaroid (disparaît dès qu'une photo est ajoutée) */
     var st=document.createElement('style');
     st.textContent='.pol.vbo{position:relative}.pol.vbo .vx{display:none}'
      +'.vbar{position:absolute;left:4px;right:4px;top:40%;display:flex;justify-content:space-between;z-index:6;pointer-events:none}'
      +'.vbar button{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#895a64;font-size:22px;line-height:1;padding:0;cursor:pointer;box-shadow:0 4px 8px -4px rgba(57,57,59,.6)}'
-     /* v70 : image par défaut dans la Polaroid de la page du jour */
-     +'.dpl .dpmd{background:#fff}'
-     +'.dpl .dpdi{display:block;width:100%;height:auto;aspect-ratio:1/.82;object-fit:contain;background:#fff}'
-     +'.dpl .dpmd .dcam{box-shadow:0 2px 8px rgba(57,57,59,.22)}'
-     /* v71 : date plus grande dans la Polaroid, jour de la semaine plus petit */
-     +'.dpl .dpd span{order:2;margin:2px 0 0;font:italic 500 19px/1.15 "Lora",Georgia,serif;letter-spacing:0;text-transform:none;color:#39393b}'
-     +'.dpl .dpd b{order:1;font:600 10px/1.1 "Montserrat",sans-serif;font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:#a8707c}'
-     +'.dpl .dpd{display:flex;flex-direction:column;min-width:0}'
+     +'#view .mhero.nop::after{content:"";display:block!important;position:absolute;left:auto;bottom:auto;right:14px;top:12px;width:112px;height:112px;box-sizing:border-box;padding:6px;border-radius:5px;transform:rotate(2deg);'
+     +'background:#fff url(img-day-default.webp) no-repeat;background-origin:content-box;background-clip:padding-box;background-size:100% 100%;box-shadow:0 12px 18px -8px rgba(57,57,59,.55),0 2px 5px rgba(0,0,0,.1);z-index:1;pointer-events:none}'
      /* v69 : Memories, fond marbre comme le Dream board + bandeau en verre */
      +'#view:has(.pyv){background:linear-gradient(rgba(248,248,246,.35),rgba(238,238,236,.3)),var(--hb) top center/100% auto no-repeat,#efefed;border-radius:20px;padding-bottom:14px}'
      +'#view:has(.pyv) .vbp::before{display:none}'
@@ -92,6 +75,7 @@
      +'box-shadow:inset 0 2px 0 #fff,inset 0 -10px 12px -8px rgba(110,96,92,.3),0 18px 18px -10px rgba(57,57,59,.35),0 4px 6px rgba(57,57,59,.15)}'
      +'.mmban b{display:block;font:400 66px/1.3 "Great Vibes","Dancing Script","Caveat",cursive;color:#1f1f21;text-shadow:0 1px 0 rgba(255,255,255,.9)}';
     document.head.appendChild(st);
+    try{if(window.vbSetY)vbSetY(2027)}catch(e){}
     relabel();
   }catch(e){console.warn('app-mylife.js ignoré :',e)}
 })();

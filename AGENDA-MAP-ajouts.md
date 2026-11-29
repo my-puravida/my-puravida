@@ -1,16 +1,11 @@
-# À coller dans AGENDA-MAP.md (v74)
+# À coller dans AGENDA-MAP.md (v75) — en plus des ajouts v74
 
-## Tableau "JavaScript : loaded in this exact order" : ajouter deux lignes
-| 14 | `app-day4.js` | Chargé après `app-mylife.js`. Contenu non décrit ici (à vérifier au prochain envoi). |
-| 15 | `app-week2.js` | **Chargé en dernier.** Page Semaine : `rows` (une seule ligne vide visible, Entrée en ajoute une, 5 max), `wkOverview` (bande de la semaine sans points, fourchette des repas gardée), carte Objectifs en charbon (classe `wk2` ajoutée par `weekPage`), bandeaux Dim/Lun… en verre bombé, texte pâle pour une tâche cochée. Son propre `<style>` injecté. Ne change aucune police. |
+## Tableau JavaScript : ajouter
+| 16 | `app-cal2.js` | **Chargé en dernier.** (1) Pastilles du calendrier en pastel vitré (modifie `PLC`, `PLO`, redéfinit `plHtml`) : plage cyan, kombucha jaune maïs, arrivée/départ charbon, **border run vert**, anniversaire fuchsia, autres roses. (2) Jours de pleine lune : le numéro est remplacé par une demi-lune noire (enveloppe `tdg` et `dg`). (3) Nouveau type **Border run** (`KO`, `dlbl`, `DTL`, légende, recherche). (4) Page du mois : Objectifs du mois (`.postit.mpi`) et Dates importantes (`.mcd`) en cartes charbon avec titre en verre bombé. Son propre `<style>`. Ne change aucune police. |
 
-## Tableau "Screen -> files to ask for" : remplacer les lignes Week page et Week planner
-| Week page / planner (bande, Objectifs, jours) | **`app-week2.js`** | `app-week-home.js` (`wkOverview` d'origine, styles de base), `app-extras.js` (anciens styles post-it et bandeaux, surchargés), `app-core1.js` (`postit`), `app-core2.js` (`weekPlan`, `rows`, `wl`) |
-
-## Notes
-- `wkOverview` est d'abord définie dans `app-week-home.js`, puis redéfinie dans `app-week2.js` (la dernière gagne).
-- `app-extras.js` n'a pas été modifié : ses anciens styles (post-it rose, bandeaux charcoal) sont écrasés par `app-week2.js` (sélecteurs plus précis + `!important`).
+## Tableau Screen -> files : ajouter
+| Calendrier annuel (couleurs des pastilles, légende, Border run) | **`app-cal2.js`** | `app-core2.js` (`PLC`, `PLO`, `plHtml`, `legend`, `KO`), `app-week-home.js` (style annuel) |
+| Page du mois (Objectifs du mois, Dates importantes) | **`app-cal2.js`** | `app-core1.js` / `app-core2.js` (`monthPage`, `lst`, `datesSec`), `app-week-home.js` (post-it `.mpi`) |
 
 ## Change log : ajouter
-- Steps v69 à v73 non consignés ici (voir les fichiers).
-- Step 27: v74. Nouveau fichier `app-week2.js` (ajouté à `SHELL` et à `index.html`) : page Semaine au style de l'accueil (carte Objectifs charbon, bandeaux vitrés, bande vitrée sans points, une ligne à la fois avec Entrée, texte pâle pour les tâches faites). `index.html` et `sw.js` changés. `sw.js` à v74.
+- Step 28: v75. Nouveau fichier `app-cal2.js` (ajouté à `SHELL` et à `index.html`) : pastilles vitrées pastel, type Border run, demi-lune des pleines lunes, page du mois en cartes charbon. `index.html` et `sw.js` changés. `sw.js` à v75.

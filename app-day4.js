@@ -1,0 +1,26 @@
+/* v72 : page du jour (Polaroid de app-day3.js) : image par défaut quand il n'y a pas de photo, date en grand, jour en petit.
+   Fichier à part, chargé après app-mylife.js : il ne dépend d'aucun autre fichier et ne peut pas être écrasé par une autre modification.
+   S'il ne trouve pas le bloc "Ajouter une photo", il ne change rien. Tout est dans un try/catch. */
+(function(){
+  'use strict';
+  try{
+    var _dp=dayPage;
+    dayPage=function(){
+      var h=_dp();
+      try{
+        return h.replace(/<label class="dpm dpm0">[\s\S]*?<\/label>/,function(m){
+          var inner=m.replace('<label class="dpm dpm0">','').replace(/<span>[^<]*<\/span>/,'').replace('</label>','');
+          return '<div class="dpm dpmd"><img class="dpdi" src="img-day-default.webp" alt=""><label class="dcam" aria-label="Ajouter une photo">'+inner+'</label></div>';
+        });
+      }catch(e){return h}
+    };
+    var st=document.createElement('style');
+    st.textContent='.dpl .dpmd{background:#fff}'
+     +'.dpl .dpdi{display:block;width:100%;height:auto;aspect-ratio:1/.82;object-fit:contain;background:#fff}'
+     +'.dpl .dpmd .dcam{box-shadow:0 2px 8px rgba(57,57,59,.22)}'
+     +'#view .dpl .dpd{display:flex!important;flex-direction:column!important;min-width:0}'
+     +'#view .dpl .dpd span{order:2;margin:3px 0 0!important;font:italic 500 25px/1.1 "Lora",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;color:#39393b!important}'
+     +'#view .dpl .dpd b{order:1;font:600 10px/1.1 "Montserrat",sans-serif!important;font-style:normal!important;letter-spacing:.2em!important;text-transform:uppercase;color:#a8707c!important}';
+    document.head.appendChild(st);
+  }catch(e){console.warn('app-day4.js ignoré :',e)}
+})();

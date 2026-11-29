@@ -99,3 +99,18 @@
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   try{render()}catch(e){}
 })();
+
+/* ---------- v76 : Repas de la semaine, statistiques (activites plus grosses, plage cyan) ---------- */
+(function(){
+  var css='#mlsheet .mlsec h6{display:block;margin:16px 0 6px;padding:8px 16px;border:2px solid transparent;border-radius:15px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);'
+   +'background:radial-gradient(ellipse 60% 28% at 50% 6%,rgba(255,255,255,.55),rgba(255,255,255,0)) padding-box,radial-gradient(circle at 92% 12%,#fff 0 1.5px,rgba(255,255,255,0) 11px) padding-box,linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.08) 48%,rgba(255,255,255,0) 52%) padding-box,linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.28) 42%,rgba(255,255,255,0) 54%) padding-box,linear-gradient(180deg,#6b6a6d,#3b3a3d 52%,#222124) padding-box,linear-gradient(135deg,#f8e8e1,#c99a8f 45%,#f2dad2 70%,#b98d84) border-box;'
+   +'box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -9px 11px -8px rgba(0,0,0,.7),0 9px 13px -8px rgba(0,0,0,.55)}'
+   /* activites : icones plus grosses */
+   +'#ovl .yr{gap:12px;margin:14px 0 2px}'
+   +'#ovl .yr b{flex:0 0 52px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1}'
+   +'#ovl .yr b img{width:48px;height:48px;object-fit:contain;border-radius:50%;display:block}'
+   +'#ovl .ysm{margin:0 0 8px 64px}'
+   /* plage : barres en bleu cyan */
+   +'#ovl .ysp:not(.mkst) .ysb i{background:linear-gradient(180deg,#bdeef5,#8fdde8)}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+})();

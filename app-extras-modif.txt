@@ -1,0 +1,11 @@
+app-extras.js : UNE seule modification (le fichier est surtout des donnees de marees, je ne le recopie pas pour eviter toute erreur).
+
+Dans app-extras.js, cherche cette partie (bloc "Accueil : bande de la semaine", environ ligne 205) :
+
+(ex?'<i class="ex"></i>':'')
+
+et remplace-la par :
+
+(ex?'<i class="ex e'+Math.min(ex,5)+'"></i>':'')
+
+Rien d'autre ne change dans ce fichier.

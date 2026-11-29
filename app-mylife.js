@@ -1,5 +1,6 @@
 /* v67 : onglet "My life" (ex Photos), photos du Dream board déplaçables, image par défaut de la page du jour.
    v69 : onglet Memories (années précédentes) : bandeau "Memories" et pastilles d'années comme le Dream board.
+   v71 : date plus grande, jour plus petit dans la Polaroid.
    v70 : image par défaut remise dans la Polaroid de la page du jour (app-day3.js).
    Fichier chargé en dernier (après app-cover.js). Tout est dans un try/catch : en cas d'erreur, le reste de l'app n'est pas touché. */
 (function(){
@@ -78,6 +79,10 @@
      +'.dpl .dpmd{background:#fff}'
      +'.dpl .dpdi{display:block;width:100%;height:auto;aspect-ratio:1/.82;object-fit:contain;background:#fff}'
      +'.dpl .dpmd .dcam{box-shadow:0 2px 8px rgba(57,57,59,.22)}'
+     /* v71 : date plus grande dans la Polaroid, jour de la semaine plus petit */
+     +'.dpl .dpd span{order:2;margin:2px 0 0;font:italic 500 19px/1.15 "Lora",Georgia,serif;letter-spacing:0;text-transform:none;color:#39393b}'
+     +'.dpl .dpd b{order:1;font:600 10px/1.1 "Montserrat",sans-serif;font-style:normal;letter-spacing:.2em;text-transform:uppercase;color:#a8707c}'
+     +'.dpl .dpd{display:flex;flex-direction:column;min-width:0}'
      /* v69 : Memories, fond marbre comme le Dream board + bandeau en verre */
      +'#view:has(.pyv){background:linear-gradient(rgba(248,248,246,.35),rgba(238,238,236,.3)),var(--hb) top center/100% auto no-repeat,#efefed;border-radius:20px;padding-bottom:14px}'
      +'#view:has(.pyv) .vbp::before{display:none}'

@@ -114,3 +114,22 @@
    +'#ovl .ysp:not(.mkst) .ysb i{background:linear-gradient(180deg,#bdeef5,#8fdde8)}';
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 })();
+
+/* ---------- v77 : statistiques du temps en ronds de couleur (les icones meteo ne changent pas ailleurs) ---------- */
+(function(){
+  var WXD=['#e2b22a','#f3dd8b','#d9d8da','#d8d2bd','#a6a5aa','#4b4a4f','#22386b'];
+  /* barres de l'annee et legende : memes couleurs */
+  WXD.forEach(function(c,i){WXC[i]=c});
+  var _st=wxStatsHTML;
+  wxStatsHTML=function(y){
+    var o=wxTile;
+    wxTile=function(v){return v<0?'<span class="wxs e"></span>':'<span class="wxs wxd" style="--c:'+WXD[v]+'" title="'+WXL[v]+'"></span>'};
+    try{return _st(y)}finally{wxTile=o}
+  };
+  var css='.wxs.wxd{border:0;background:radial-gradient(ellipse 70% 36% at 50% 13%,rgba(255,255,255,.9),rgba(255,255,255,0)),radial-gradient(circle at 30% 22%,rgba(255,255,255,.95) 0 1.5px,rgba(255,255,255,0) 7px),linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 52%),var(--c);box-shadow:inset 0 -4px 6px -3px rgba(57,57,59,.3),inset 0 0 0 1px rgba(255,255,255,.55),0 3px 5px -2px rgba(57,57,59,.4)}'
+   +'#ovl .wxcd .wxs{width:21px;height:21px}'
+   +'#ovl .wxr .wxs{width:24px;height:24px}'
+   +'#ovl .wxlg i{width:12px;height:12px;box-shadow:inset 0 -2px 3px rgba(57,57,59,.3),inset 0 0 0 1px rgba(255,255,255,.55)}'
+   +'#ovl .wxbh .col i{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}';
+  var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+})();

@@ -11,7 +11,7 @@
      +'.bk2 .back{display:block;margin:0 0 4px}'
      +'.bk2k{display:flex;align-items:center;gap:10px;margin:14px 0 0;font:500 10px Montserrat,sans-serif;letter-spacing:.32em;color:#707072}'
      +'.bk2k::before,.bk2k::after{content:"";height:1px;background:#b5b3b4}.bk2k::before{width:26px}.bk2k::after{flex:1;max-width:60px}'
-     +'.bk2 h1.bk2t{margin:0;padding:2px 0 8px;font:400 clamp(58px,17vw,76px)/1.05 "Great Vibes","Allura",cursive;letter-spacing:0;text-align:left;'
+     +'.bk2 h1.bk2t{margin:10px 0 0;padding:2px 0 8px;font:400 clamp(54px,16vw,68px)/1.05 "Great Vibes","Allura",cursive;letter-spacing:0;text-align:center;'
      +'background:linear-gradient(135deg,#2a292b,#707072 55%,#39393b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 2px 1px rgba(255,255,255,.9))}'
      +'.bk2o{display:flex;align-items:center;justify-content:center;gap:10px;margin:-2px auto 14px;width:78%}'
      +'.bk2o i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#929093)}.bk2o i+svg+i{background:linear-gradient(90deg,#929093,transparent)}'
@@ -38,7 +38,7 @@
     bucketPage=function(){
       var tot=BL.length,dn=BL.filter(function(x){return x.d}).length,p=tot?Math.round(dn*100/tot):0;
       var h='<div class="bk2"><button class="back" onclick="blBack()">← Dream board</button>';
-      h+='<div class="bk2k">MES RÊVES À COCHER</div><h1 class="bk2t">Bucket list</h1><div class="bk2o"><i></i>'+HEART+'<i></i></div>';
+      h+='<h1 class="bk2t">Mes rêves à réaliser</h1><div class="bk2o"><i></i>'+HEART+'<i></i></div>';
       h+='<div class="bk2c"><div class="bk2r" style="--p:'+p+'"><div><b>'+dn+' / '+tot+'</b><small>RÊVES<br>RÉALISÉS</small></div></div><div class="bk2q">Les rêves sont faits pour devenir réalité…</div></div>';
       h+='<div class="bk2p">'+[['all','Tous'],['todo','À faire'],['done','Réalisés']].map(function(x){return '<button class="'+(blF===x[0]?'gd':'g')+'" onclick="blFil(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
       var shown=0;

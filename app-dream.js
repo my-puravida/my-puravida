@@ -3,7 +3,7 @@
    Memories (années précédentes) garde l'ancienne mise en page : si isPast(), on rend la version d'avant.
    Les données (VB.p, VB.m, VB.w, VB.t) et les fonctions vbCap, vbDel, vbT, vbWAdd, vbWDel, vbAdd, vbMv, vbOrg, vbSetY, blOpen ne changent pas.
    Le bouton Organiser appelle vbOrg() de app-mylife.js ; l'état "Organiser" est lu dans le HTML de la version d'avant.
-   Fond : blancs nuancés, sans les fleurs du marbre (seulement sur cette page). Polices : Cormorant Garamond et Allura (index.html).
+   Fond : blancs nuancés, sans les fleurs du marbre (seulement sur cette page). Polices : Cormorant Garamond (année), Great Vibes (titre) et Allura (légendes, bouton) dans index.html.
    Tout est dans un try/catch. */
 (function(){
   try{
@@ -18,7 +18,7 @@
      +'.dbd .shine::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;border-radius:999px 999px 60% 60%/999px 999px 14px 14px;pointer-events:none;background:linear-gradient(180deg,#fff 0%,rgba(255,255,255,.7) 60%,rgba(255,255,255,.15) 100%);border-bottom:1px solid #fff}'
      +'.dbd .shine::after{content:"";position:absolute;top:-40%;bottom:-40%;left:24%;width:11%;transform:rotate(24deg);pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85),rgba(255,255,255,0))}'
      +'.dbd .shine>*{position:relative;z-index:1}'
-     +'.dbd h1.dbt{margin:0;padding:0;text-align:center;font:400 clamp(36px,10vw,46px)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:0;background:none!important;color:#4a484b!important;-webkit-text-fill-color:#4a484b;text-shadow:0 1px 0 #fff}'
+     +'.dbd h1.dbt{margin:0;padding:2px 0 6px;text-align:center;font:400 clamp(46px,13vw,58px)/1.1 "Great Vibes","Allura",cursive;letter-spacing:0;text-shadow:none;background:linear-gradient(135deg,#2a292b,#707072 55%,#39393b)!important;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px rgba(255,255,255,.9))}'
      +'.dbd .dbo{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px auto 14px;width:84%}.dbd .dbo i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#a8a6a8)}.dbd .dbo i+svg+i{background:linear-gradient(90deg,#a8a6a8,transparent)}'
      +'.dbd .dbtop{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:14px;min-height:46px}'
      +'.dbd .dbyr{border-radius:999px;padding:10px 38px;font:400 21px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.28em;text-indent:.28em;color:#4a484b;cursor:default}'

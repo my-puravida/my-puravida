@@ -24,3 +24,31 @@
     document.head.appendChild(st);
   }catch(e){console.warn('app-day4.js ignoré :',e)}
 })();
+
+/* v79 : accueil, bande "Cette semaine" : le point sous chaque jour prend une nuance de vieux rose
+   selon le nombre d'exercices cochés (classes e1 à e5, couleurs dans style-late.css). Aucun exercice : pas de point.
+   Fichier à part pour ne pas toucher app-extras.js. Tout est dans un try/catch. */
+(function(){
+  try{
+    var _hp=homePage;
+    homePage=function(){
+      var h=_hp();
+      try{
+        var tpl=document.createElement('template');tpl.innerHTML=h;
+        var cache={};
+        Array.prototype.forEach.call(tpl.content.querySelectorAll('.wks .wkc'),function(b){
+          var m=/homeDay\((\d+),(\d+),(\d+)\)/.exec(b.getAttribute('onclick')||'');
+          var dot=b.querySelector('.wdt i.ex');
+          if(!m||!dot)return;
+          var d=new Date(+m[1],+m[2],+m[3]),n=0;
+          ACTH.forEach(function(a){
+            if(a[0]!=='mx'&&a[0]!=='sx'){try{if(isDone(a[0],d,cache))n++}catch(e){}}
+          });
+          if(n)dot.className='ex e'+Math.min(n,5);else dot.parentNode.removeChild(dot);
+        });
+        return tpl.innerHTML;
+      }catch(e){return h}
+    };
+    try{render()}catch(e){}
+  }catch(e){console.warn('points de la semaine ignorés :',e)}
+})();

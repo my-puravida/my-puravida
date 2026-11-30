@@ -88,3 +88,10 @@ nav:not(.bb){background:linear-gradient(180deg,#ffffff 0%,#f7f6f5 100%)!importan
 .wks .wkc .wdt i.e3{background:#c48f97!important}
 .wks .wkc .wdt i.e4{background:#ac727e!important}
 .wks .wkc .wdt i.e5{background:#895a64!important}
+/* v83 : ordre des onglets : Accueil, 2026, 2027, Dream board, My life, Memories (affichage seulement, la liste TABS ne change pas) */
+#tabs button:nth-child(1){order:1}
+#tabs button:nth-child(3){order:2}
+#tabs button:nth-child(4){order:3}
+#tabs button:nth-child(2){order:4}
+#tabs button:nth-child(5){order:5}
+#tabs button:nth-child(6){order:6}

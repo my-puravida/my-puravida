@@ -5,13 +5,13 @@ Attach this file to every modification request. Claude tells me which files to s
 
 ## Rules for every modification (Claude must follow)
 
-1. **Always ask me for `sw.js`**, every time, even for a tiny change. Return it with the version number raised (`const VERSION = 'v68'` -> `'v69'`, etc.), otherwise the phone keeps showing the old version.
+1. **Always ask me for `sw.js`**, every time, even for a tiny change. Return it with the version number raised (`const VERSION = 'v88'` -> `'v89'`, etc.), otherwise the phone keeps showing the old version.
 2. If a file is **added, renamed or deleted**, add or remove it in the `SHELL` list of `sw.js` (and in the `<script>` list of `index.html` for a JS file).
 3. Use the "Screen -> files to ask for" table to decide which file(s) to request, and **only edit those**. Never guess the content of a file I have not sent.
 4. Return only the changed files, plus the updated `sw.js` and this map (with a new line in the change log).
 5. Show a preview first when possible, so I can ask for changes before uploading to GitHub.
 6. Keep changes small and in the right file. Do not re-embed images as base64 inside the code.
-7. **The last definition wins.** Before editing a function, check the later files in the load order (especially `app-vault.js`, `app-photos.js`, `app-photos-tab.js`, `app-day3.js`, `app-cover.js` and `app-mylife.js`) for a redefinition of the same function.
+7. **The last definition wins.** Before editing a function, check the later files in the load order (especially `app-vault.js`, `app-photos.js`, `app-photos-tab.js`, `app-day3.js`, `app-cover.js`, `app-mylife.js`, `app-day4.js`, `app-week2.js` and `app-cal2.js`) for a redefinition of the same function. A change that "has no effect" almost always means a later file overrides it.
 
 ## Files
 
@@ -19,19 +19,21 @@ Attach this file to every modification request. Claude tells me which files to s
 |---|---|
 | `index.html` | Page skeleton only (about 2 KB). Links to the CSS and JS files below. Loads Google Fonts from the web. |
 | `style.css` | Main design (loaded in the head). |
-| `style-late.css` | Final overrides (loaded at the very end, after all JS, so it wins over the rest). Keep it last. |
+| `style-late.css` | Final overrides (loaded at the very end, after all JS, so it wins over the rest). Keep it last. Holds, among others: tabs glass style (v53), Dream board chips (v55), "Cette semaine" glass banner and dot colors e1 to e5 (v78/v79), tab order Accueil / 2026 / 2027 / Dream board / My life / Memories (v83, display only). |
 | `sw.js` | Service worker (offline mode). Has the file list `SHELL` and the `VERSION` number. Since v36 the install is tolerant: a missing image or icon (`.webp` / `.png`) no longer blocks the update; a missing page, CSS, JS or manifest still does. |
 | `manifest.webmanifest` | App name, colors, icons. |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | App icons. |
 | `img-*.webp` / `img-mk.png` | Images (see below). |
 
-## JavaScript: loaded in this exact order (as in `index.html`; later files can override functions of earlier ones)
+## JavaScript: loaded in this order (as in `index.html`; later files can override functions of earlier ones)
+
+Orders 14 to 18 follow the order of the `SHELL` list in `sw.js`; confirm with `index.html` if an override seems wrong.
 
 | Order | File | Contents |
 |---|---|---|
 | 1 | `app-core1.js` | Base app: months, weeks, years, shopping list, meals, timer, special dates, themes, notes and calculator, beach and tides, Bitcoin, start of Vision board. Holds the original `TABS` list (the Vision board tab is renamed "Dream board" later, in `app-photos-tab.js`) |
 | 2 | `app-core2.js` | Vision board (`visionPage`, `bucketPage`), chores, home page, backup/restore (OLD versions, replaced by `app-photos.js`), exchange rates, bucket list, week planner, day page, past years, search, activity icons, swipe navigation |
-| 3 | `app-day.js` | Top-right menu, universal search, day page versions (photos, summary), weather of the day (`WXI`), statistics |
+| 3 | `app-day.js` | Top-right menu, universal search, day page versions (photos, summary), weather of the day (`WXI`, `WXL`, `wxTile`, `WXC`), **time statistics base (`wxStatsHTML`)** |
 | 4 | `app-icons.js` | Date icons (`DTI`), activity icons (`ACTIMG`), voice dictation, beach choice, post-its, magazine-style day page (`.mhero`, replaced later by `app-day3.js`), week overview |
 | 5 | `app-week-home.js` | **Monkeys (Singes): `mkOn`, `mkTog`, the monkey icon on the day page card and the monkey statistics**, walking activity, annual calendar, home page styles (magazine frame, calendar sheet, post-it), month goals, Memories, crystals icon |
 | 6 | `app-day2.js` | Day page icons, photo viewer, 30 min timer, mood, power and water outages, notes sharing, year chips (2026 / 2027) of the Vision board |
@@ -41,37 +43,45 @@ Attach this file to every modification request. Claude tells me which files to s
 | 10 | `app-photos-tab.js` | **Photos tab** (albums, photo of the month, banner `img-photos-banner.webp`, key `ag-albums`, "Organiser" mode with drag handle and arrows for albums and photos). Adds `Photos` to `TABS`. Also holds the **v52 "Dream board" block** at its end: renames the tab (`TABS[1]`), replaces the Vision board title/medallion/phrase by the banner `img-dream-banner.webp` (a tap on it opens the bucket list), gives the page the same marble background as Photos (`#view.dmv`). Ends with `render()` |
 | 11 | `app-day3.js` | **Day page (current version, v63)**: wraps `dayPage()` and rebuilds the top: glass banner "Another day in paradise…", Polaroid (photo or placeholder, day and date, previous/next arrows), weather card (4 icons + Plage, Singes, Humeur), Objectifs box. Keeps the rest (Gratitude, Sons au réveil, Ma journée) from earlier layers. Ends with `render()` |
 | 12 | `app-cover.js` | Cover page (`img-cover.webp`, quote of the day) and 4-digit code (`img-code.webp`), shown at every opening. Hash kept in key `cvr-hash` (outside the backup) |
-| 13 | `app-mylife.js` | **Loaded last.** (1) shows the tab `Photos` as **"My life"** (display only: the internal name stays `Photos`); (2) **Dream board and Memories: "Organiser" button + ‹ › arrows to move photos** (wraps `visionPage`, moves `VB.p`, saves with `vbS()`); (3) **day page: default image `img-day-default.webp` inside the Polaroid when the day has no photo** (replaces the "Ajouter une photo" placeholder of `app-day3.js`; the camera button stays top-left). Own `<style>` injected from the file. Everything is inside a `try/catch` |
+| 13 | `app-mylife.js` | (1) shows the tab `Photos` as **"My life"** (display only: the internal name stays `Photos`); (2) **Dream board and Memories: "Organiser" button + ‹ › arrows to move photos** (wraps `visionPage`, moves `VB.p`, saves with `vbS()`); (3) **day page: default image `img-day-default.webp` inside the Polaroid when the day has no photo**. Own `<style>` injected from the file. Everything is inside a `try/catch` |
+| 14 | `app-day4.js` | **v72**: day page Polaroid: default image `img-day-default.webp`, date in large italic and weekday in small caps (wraps `dayPage`, finds the `dpm dpm0` block of `app-day3.js`). **v79**: home page "Cette semaine" strip: the dot under each day takes a shade of dusty pink according to the number of exercises ticked (classes `e1` to `e5`, colors in `style-late.css`; no dot when none; Méditation and Espagnol not counted). Wraps `homePage` |
+| 15 | `app-week2.js` | **Week page (v74)**: Objectifs card in charcoal (class `wk2`), day banners in glass, one empty line at a time (Enter adds a line, 5 max), week overview strip without dots (`wkOverview`), done tasks paler without strike-through. Own `<style>` |
+| 16 | `app-cal2.js` | **Calendar and month page (v75 to v77, v88)**: glass pastel pills for important dates (`PLC`, `plHtml`), black half-moon on full-moon days, "Border run" date type, legend (`legend`), search filter, month page: Objectifs du mois and Dates importantes as charcoal cards. **v76**: Repas de la semaine and statistics (bigger activity icons, cyan beach bars). **v77**: **time statistics drawn as colored circles** (`WXD`, wraps `wxStatsHTML`/`wxTile`, overrides `WXC`); **v88**: "Étoilé" is a fuchsia star `#d6168f` instead of the navy circle (calendar of the month, table, legend, year bars) |
+| 17 | `app-bucket.js` | Not sent yet (listed in `sw.js`). Probably bucket list. Ask for it before touching the bucket list |
+| 18 | `app-dream.js` | Not sent yet (listed in `sw.js`). Probably Dream board. Ask for it before touching the Dream board |
 
 Notes:
 - The app was built in layers: many functions are defined several times and the **last definition wins**. When changing a behavior, check later files too.
 - `app-vault.js` ends with `render()`. `app-photos.js` loads after it and redefines the functions listed above. Anything about backup, restore or adding/deleting photos must be changed in `app-photos.js`, NOT in `app-core2.js` / `app-extras.js` (those edits would never show).
 - `style-late.css` loads after all the JS.
-- The day page top (`.mhero` of `app-icons.js`) is no longer used: `app-day3.js` replaced it (v47 `.mhero.nop` CSS in `style-late.css` has no effect any more).
+- The day page top (`.mhero` of `app-icons.js`) is no longer used: `app-day3.js` replaced it (v47 `.mhero.nop` CSS no longer exists).
+- **Time statistics** (Statistiques -> Le temps) are built in `app-day.js` (`wxStatsHTML`) but **drawn by `app-cal2.js` (v77)**. The weather icons `img-wx0` to `img-wx6.webp` are still used on the home page, the day page and the weather sheet; only the statistics use the colored circles and the fuchsia star.
 
 ## Screen -> files to ask for
 
 Use this table to decide which files to request. "Start with" = ask for these first. "Layers" = later files that redefine or wrap the same screen (the last definition in load order wins), so ask for them too if the visible result comes from there.
-For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.css` first, and `style-late.css` (it overrides `style.css`); the JS is usually not needed.
+For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.css` first, and `style-late.css` (it overrides `style.css`); the JS is usually not needed. Many recent looks (glass, charcoal cards, pills) are injected by the JS files themselves (`app-week2.js`, `app-cal2.js`).
 
 | Screen / feature | Start with | Layers (check if needed) |
 |---|---|---|
-| Home page | `app-core2.js` | `app-week-home.js` (magazine frame, calendar sheet, post-it), `app-extras.js` (week strip), `app-day.js`, `app-vault.js` (v35 block: weather, Plage and Singes in the card) |
-| **Day page** (banner, Polaroid, weather card, Objectifs) | **`app-day3.js`**, `app-mylife.js` (default image) | `app-day2.js`, `app-icons.js`, `app-day.js`, `app-week-home.js`, `app-core2.js` (base), `app-vault.js`, `app-photos.js` (photos). Many layers: the day page is rebuilt several times |
-| Week page | `app-core1.js`, `app-core2.js` | `app-extras.js` (goals post-it, fireworks) |
-| Week planner | `app-core2.js` | `app-icons.js` (pink banner, hearts) |
-| Month page | `app-core1.js` | `app-week-home.js` (month goals post-it) |
-| Annual calendar / years | `app-core1.js`, `app-core2.js` | `app-week-home.js` (artistic version) |
-| **Dream board** (banner, 2026 / 2027 chips, polaroids, intentions, words) | **`app-photos-tab.js`** (v52 block at the end), **`app-mylife.js`** (Organiser, arrows) | `app-core2.js` (`visionPage`, `bucketPage`), `app-day2.js` (year chips), `app-photos.js` (adding/deleting photos), `style-late.css` |
+| Home page | `app-core2.js` | `app-week-home.js` (magazine frame, calendar sheet, post-it), `app-extras.js` (week strip), `app-day.js`, `app-vault.js` (v35 block: weather, Plage and Singes in the card), `app-day4.js` (dots of "Cette semaine"), `style-late.css` (glass banner v78) |
+| **Day page** (banner, Polaroid, weather card, Objectifs) | **`app-day3.js`**, `app-mylife.js`, `app-day4.js` (default image, date style) | `app-day2.js`, `app-icons.js`, `app-day.js`, `app-week-home.js`, `app-core2.js` (base), `app-vault.js`, `app-photos.js` (photos). Many layers: the day page is rebuilt several times |
+| Week page | `app-week2.js` (v74 look), `app-core1.js`, `app-core2.js` | `app-extras.js` (goals post-it, fireworks) |
+| Week planner | `app-core2.js` | `app-icons.js` (pink banner, hearts), `app-week2.js` |
+| Month page (Objectifs du mois, Dates importantes) | `app-cal2.js`, `app-core1.js` | `app-week-home.js` (month goals post-it) |
+| Calendar pills, legend, full-moon half-moon, Border run | **`app-cal2.js`** | `app-core1.js` (`impTypes`, `tdg`, `dg`, `KO`), `app-icons.js` (`DTI`) |
+| Annual calendar / years | `app-core1.js`, `app-core2.js` | `app-week-home.js` (artistic version), `app-cal2.js` (pills) |
+| **Dream board** (banner, 2026 / 2027 chips, polaroids, intentions, words) | **`app-photos-tab.js`** (v52 block at the end), **`app-mylife.js`** (Organiser, arrows), `app-dream.js` (not sent yet) | `app-core2.js` (`visionPage`, `bucketPage`), `app-day2.js` (year chips), `app-photos.js` (adding/deleting photos), `style-late.css` |
 | **Photos tab = "My life"** (albums, photo of the month) | **`app-photos-tab.js`**, `app-mylife.js` (tab label) | `style-late.css`, `img-photos-banner.webp` |
 | Memories / Souvenirs (past years) | `app-core2.js` | `app-week-home.js`, `app-day2.js` (button renamed Memories), `app-extras.js`, `app-photos.js` (adding/deleting photos), `app-mylife.js` (Organiser) |
 | **Cover page / 4-digit code** | **`app-cover.js`** | `img-cover.webp`, `img-code.webp` |
-| Bucket list | `app-core2.js` | `app-photos-tab.js` (back button "← Dream board") |
-| Statistics | `app-core1.js` | `app-day.js` (time statistics), `app-vault.js` (outages) |
+| Bucket list | `app-core2.js`, `app-bucket.js` (not sent yet) | `app-photos-tab.js` (back button "← Dream board") |
+| Statistics (general, activities, outages) | `app-core1.js` | `app-day.js` (time statistics), `app-vault.js` (outages), `app-cal2.js` (v76: bigger activity icons, cyan beach bars) |
+| **Statistics -> Le temps** (calendar of the month, table, year bars, legend, fuchsia star) | **`app-cal2.js`** (v77 block, last in the file) | `app-day.js` (`wxStatsHTML`, `WXC`, `wxTile`), `style-late.css` |
 | Shopping list | `app-core1.js`, `app-core2.js` | - |
-| Meals | `app-core1.js` | `app-day2.js` |
+| Meals / Repas de la semaine | `app-core1.js` | `app-day2.js`, `app-cal2.js` (v76 headings) |
 | Timer | `app-core1.js` | `app-day2.js` (30 min stopwatch icon) |
-| Important dates | `app-core1.js`, `app-core2.js` | `app-icons.js` (date icons `DTI`) |
+| Important dates | `app-core1.js`, `app-core2.js` | `app-icons.js` (date icons `DTI`), `app-cal2.js` (pills, Border run) |
 | Notes (important / quick, lock, micro) | `app-core1.js` | `app-icons.js` (two note styles), `app-extras.js` (micro, lock), `app-day2.js` (sharing) |
 | Calculator | `app-core1.js` | - |
 | Beach / tides | `app-core1.js` | `app-extras.js` (tides 2027), `app-icons.js` (beach choice) |
@@ -79,9 +89,9 @@ For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.cs
 | Exchange rates | `app-core2.js` | - |
 | **Backup / restore / export** (Sauvegarde screen, zip, share to Proton Drive) | **`app-photos.js`** | `app-extras.js` (backup reminder), `app-core2.js` (old version, no longer shown) |
 | **Photos: adding, deleting, storage, counter** (day page and Dream board) | **`app-photos.js`** | `app-day2.js` / `app-extras.js` (photo viewer) |
-| Search | `app-core2.js` | `app-day.js` (universal search) |
+| Search | `app-core2.js` | `app-day.js` (universal search), `app-cal2.js` (Border run filter) |
 | + button and its vertical icon bar | `app-vault.js` (v35 block) | `app-day.js` (old menu, no longer shown), `style-late.css` |
-| Weather of the day | `app-day.js` | `app-icons.js`, `app-vault.js` (home card), `app-day3.js` (day page card) |
+| Weather of the day (icons, sheet) | `app-day.js` | `app-icons.js`, `app-vault.js` (home card), `app-day3.js` (day page card) |
 | Activity icons / exercises | `app-core2.js`, `app-icons.js` | `app-week-home.js` (walking), `app-day2.js` (30 min), `app-vault.js` (Aqua, Etirement), `app-extras.js` (fireworks) |
 | Chores | `app-core2.js` | - |
 | Themes / colors | `app-core1.js` | `style.css` |
@@ -105,7 +115,7 @@ For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.cs
 | `img-dream-banner.webp` | Banner of the Dream board tab ("Dream board", transparent background, 1200 px wide, white inside like the Photos banner) |
 | `img-day-default.webp` | Default picture of the day page Polaroid when the day has no photo (yoga woman logo, white background like the Polaroid, about 600 px) |
 | `img-cover.webp`, `img-code.webp` | Cover page and code page |
-| `img-wx0` to `img-wx6.webp` | Weather icons (0 sun, 1 sun and cloud, 2 cloud, 3 sun and rain, 4 rain, 5 storm, 6 moon) |
+| `img-wx0` to `img-wx6.webp` | Weather icons (0 sun, 1 sun and cloud, 2 cloud, 3 sun and rain, 4 rain, 5 storm, 6 moon). Not used in the time statistics (colored circles and fuchsia star, see `app-cal2.js`) |
 | `img-act-fx / yx / px / tp / aq / wx / mx / et / sx.webp` | Activity icons (workout, yoga, plank, trampoline, aqua, walk, meditation, stretching, Spanish). `img-act-tm.webp` is the 30 min icon |
 | `img-mood-<code>.webp` (13 files) | Mood faces: ra Rayonnante, he Heureuse, ca Calme, fa Fatiguée, an Anxieuse, sp Spirituelle, mo Motivée, pe Pensive, no Nostalgique, ex Excitée, tr Triste, im Impatiente, re Reconnaissante |
 | `img-plage.webp`, `img-singe.webp` | Beach and monkeys icons (home card and day page card) |
@@ -136,7 +146,7 @@ To change an image: same format, same file name, upload to replace it, then rais
 - Step 14: v44. Day page: heart removed (`app-week-home.js`).
 - Step 15: v45. Day page: crystals icon removed (`app-week-home.js`).
 - Step 16: v46. `img-wx0.webp` ring color matched. Image only.
-- Step 17: v47. Day page top box without photo: marble background (`style-late.css`, `.mhero.nop`; no effect since `app-day3.js`).
+- Step 17: v47. Day page top box without photo: marble background (`style-late.css`, `.mhero.nop`; no effect since `app-day3.js`, rule removed later).
 - Step 18: v48. Annual calendar: medallion hidden, marble background, charcoal texts (`style-late.css`).
 - Step 19: v49. Tabs bar glass effect (`style-late.css`).
 - Steps v50 and v51 were not logged: the **Photos tab** (`app-photos-tab.js`) and the **cover + 4-digit code** (`app-cover.js`).
@@ -145,6 +155,9 @@ To change an image: same format, same file name, upload to replace it, then rais
 - Step 22: v54. Tab "Dream board" text smaller (`style-late.css`, selector `#tabs button:nth-child(2)`).
 - Step 23: v55. Tap on the Dream board banner opens the bucket list; 2026 / 2027 chips in the same glass style.
 - Step 24: v56. No code change: `img-dream-banner.webp` sent again, `sw.js` raised to force the download.
-- Steps v57 to v66 were not logged here. What the files show: v57 "Organiser" mode in the Photos tab (`app-photos-tab.js`); v60 glass frame on album titles; v62 multi-line captions on Dream board photos; v63 new day page top in `app-day3.js` (glass banner, Polaroid, weather card in a grid, Objectifs box); v63/v64 album originals in the zip backup and zip parts of at most 45 MB with one "Partager" button per part (`app-photos.js`). `app-day3.js` added to the JS table (order 11).
-- Step 25: v67. New file `app-mylife.js` (loaded last), added to `SHELL` and to `index.html`: tab "Photos" shown as "My life", Organiser + ‹ › arrows on Dream board / Memories photos, default image on the day page. New image `img-day-default.webp`. `sw.js` at v67.
-- Step 26: v68. Default image now shown inside the Polaroid of the day page (replaces the "Ajouter une photo" placeholder of `app-day3.js`); the earlier `.mhero.nop` CSS was removed because that top box no longer exists. `app-mylife.js` and `sw.js` changed; `img-day-default.webp` re-cut with a white background (no dark edge). `sw.js` at v68.
+- Steps v57 to v66 were not logged here. What the files show: v57 "Organiser" mode in the Photos tab (`app-photos-tab.js`); v60 glass frame on album titles; v62 multi-line captions on Dream board photos; v63 new day page top in `app-day3.js`; v63/v64 album originals in the zip backup and zip parts of at most 45 MB (`app-photos.js`).
+- Step 25: v67. New file `app-mylife.js` (tab "My life", Organiser + arrows, default day image). New image `img-day-default.webp`.
+- Step 26: v68. Default image shown inside the Polaroid of the day page (`app-mylife.js`, `sw.js`); `img-day-default.webp` re-cut with a white background.
+- Steps v69 to v86 were not logged here. What the files show: v72 new `app-day4.js` (Polaroid default image, date in large italic); v74 new `app-week2.js` (week page in charcoal and glass); v75 new `app-cal2.js` (glass pastel pills, half-moon, Border run, month page cards); v76 Repas de la semaine and statistics look (`app-cal2.js`); v77 time statistics as colored circles (`app-cal2.js`); v78 "Cette semaine" glass banner (`style-late.css`); v79 pink dots by number of exercises (`app-day4.js`, `style-late.css`); v83 tab order (`style-late.css`). Also in `sw.js`: `app-bucket.js` and `app-dream.js` (not seen).
+- Step 27: v87. First attempt at the fuchsia star in `app-day.js`: no effect, because `app-cal2.js` (v77) redraws the time statistics after it. That block was removed from `app-day.js`.
+- Step 28: v88. Statistiques -> Le temps: the navy "Étoilé" circle is now a **fuchsia star `#d6168f`** (calendar of the month, table, legend; year bars in the same fuchsia). Only the v77 block at the end of `app-cal2.js` changed, plus `sw.js` at v88. `app-cal2.js` added to the JS table, with `app-day4.js`, `app-week2.js`, `app-bucket.js` and `app-dream.js`.

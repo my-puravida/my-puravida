@@ -52,3 +52,42 @@
     try{render()}catch(e){}
   }catch(e){console.warn('points de la semaine ignorés :',e)}
 })();
+
+/* v89 : page du jour : petit cadenas en haut a droite du bandeau "Another day in paradise".
+   Cadenas ferme = page "barree" : plus aucune modification possible (textes, photos, humeur, icones, objectifs),
+   on peut encore la regarder, faire defiler les photos et changer de jour avec les fleches.
+   Un seul geste pour le fermer ou le rouvrir, pas de code. Etat garde jour par jour dans la cle 'ag-dlock'.
+   Tout est dans un try/catch. */
+(function(){
+  try{
+    var KEY='ag-dlock';
+    function ld(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+    function kf(){return dy[0]+'-'+dy[1]+'-'+dy[2]}
+    var OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.4-2.1"/></svg>';
+    var CLOSED='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    window.dayLock=function(){
+      var o=ld(),k=kf();
+      if(o[k])delete o[k];else o[k]=1;
+      try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+      try{render()}catch(e){}
+    };
+    var _dl=dayPage;
+    dayPage=function(){
+      var h=_dl();
+      try{
+        var on=!!ld()[kf()];
+        return h.replace('<div class="dbn">','<div class="dbn"><button class="dlk'+(on?' on':'')+'" aria-label="'+(on?'D\u00e9verrouiller la page':'Verrouiller la page')+'" onclick="dayLock()">'+(on?CLOSED:OPEN)+'</button>'+(on?'<i class="dlkm"></i>':''));
+      }catch(e){return h}
+    };
+    var L='#view:has(.dlkm)';
+    var st=document.createElement('style');
+    st.textContent='.dlk{position:absolute;top:8px;right:11px;z-index:6;width:26px;height:26px;border-radius:50%;border:1px solid #e0c2c6;background:rgba(255,255,255,.92);color:#a8707c;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 5px rgba(57,57,59,.18)}'
+     +'.dlk svg{width:14px;height:14px;display:block}'
+     +'.dlk.on{background:#895a64;border-color:#895a64;color:#fff}'
+     +L+' *{pointer-events:none!important}'
+     +L+' .dlk,'+L+' .dlk *,'+L+' .dpn,'+L+' .dpn *,'+L+' .dcs{pointer-events:auto!important}'
+     +L+' .dcam,'+L+' .dcp>button{display:none!important}';
+    document.head.appendChild(st);
+    try{render()}catch(e){}
+  }catch(e){console.warn('cadenas de la page du jour ignoré :',e)}
+})();

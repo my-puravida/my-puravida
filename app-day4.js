@@ -104,3 +104,75 @@
     try{render()}catch(e){}
   }catch(e){console.warn('cadenas de la page du jour ignoré :',e)}
 })();
+
+/* v92 : cadenas sur les pages "Dream board" et "My life" (meme cadenas charcoal que la page du jour).
+   Une ligne en haut de la page, cadenas a droite. Cle 'ag-plk' : {"mylife":1,"dream":1} (un verrou par onglet).
+   Les pages sont reperees par la classe de #view : .ptv = My life, .dmv + .dbd = Dream board.
+   Verrouille : plus d'ajout, de suppression, de deplacement ni de modification (photos, albums, legendes, intentions, mots).
+   Restent possibles : onglets, defilement, ouvrir un album et revenir, voir une photo en grand (sans le bouton Supprimer), ouvrir la Bucket list.
+   Le cadenas est ajoute apres chaque affichage par un MutationObserver sur #view : il ne depend pas de l'ordre des fichiers.
+   Tout est dans un try/catch. */
+(function(){
+  try{
+    var KEY='ag-plk';
+    function ld(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+    var OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.4-2.1"/></svg>';
+    var CLOSED='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    function pageKey(v){
+      if(v.classList.contains('ptv'))return 'mylife';
+      if(v.classList.contains('dmv')&&v.querySelector('.dbd'))return 'dream';
+      return null;
+    }
+    window.pageLock=function(){
+      var v=document.getElementById('view');if(!v)return;
+      var k=pageKey(v);if(!k)return;
+      var o=ld();
+      if(!o[k]){
+        /* on sort du mode Organiser avant de barrer la page */
+        try{
+          if(k==='mylife'&&v.querySelector('.ptob.on')&&window.ptOrg)window.ptOrg();
+          else if(k==='dream'&&v.querySelector('.dbog.gd')&&window.vbOrg)window.vbOrg();
+        }catch(e){}
+        o[k]=1;
+      }else delete o[k];
+      try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+      try{render()}catch(e){}
+    };
+    function lockUI(){
+      var v=document.getElementById('view');if(!v)return;
+      var k=pageKey(v),o=ld(),on=!!(k&&o[k]);
+      document.documentElement.classList.toggle('plkon',on);
+      if(!k)return;
+      var host=v.querySelector(k==='mylife'?'.ptp':'.dbd');if(!host)return;
+      var row=host.querySelector(':scope>.plkrow'),st=on?'1':'0';
+      if(row&&row.getAttribute('data-on')===st)return;
+      if(row)row.remove();
+      row=document.createElement('div');row.className='plkrow';row.setAttribute('data-on',st);
+      row.innerHTML='<button class="plk'+(on?' on':'')+'" aria-label="'+(on?'D\u00e9verrouiller la page':'Verrouiller la page')+'" onclick="pageLock()">'+(on?CLOSED:OPEN)+'</button>'+(on?'<i class="plkm"></i>':'');
+      host.insertBefore(row,host.firstChild);
+    }
+    /* appui long sur une photo (photo du mois) : ignore quand la page est barree */
+    document.addEventListener('pointerdown',function(e){
+      if(!document.documentElement.classList.contains('plkon'))return;
+      var t=e.target;if(t&&t.closest&&t.closest('.ptph'))e.stopPropagation();
+    },true);
+    var L='#view:has(.plkm)';
+    var st=document.createElement('style');
+    st.textContent='.plkrow{display:flex;align-items:center;justify-content:flex-end;margin:0 0 6px}'
+     +'.plk{position:relative;flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1.5px solid #707072;background:rgba(255,255,255,.95);color:#39393b;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 5px rgba(57,57,59,.18)}'
+     +'.plk svg{width:15px;height:15px;display:block}'
+     +'.plk.on{background:linear-gradient(180deg,#6b6a6d,#3b3a3d 55%,#222124);border-color:#39393b;color:#fff}'
+     +L+' *{pointer-events:none!important}'
+     +L+' .plkrow,'+L+' .plkrow *,'+L+' .pta:not(.ptn),'+L+' .ptbk:not(.ptdl),'+L+' .ptph,'+L+' .dbk{pointer-events:auto!important}'
+     +L+' .ptn,'+L+' .ptdl,'+L+' .ptob,'+L+' .ptad,'+L+' .ptdh,'+L+' .ptar,'+L+' .dbd .vx,'+L+' .dbd .pol.add,'+L+' .dbd .dbog,'+L+' .dbd .dbad,'+L+' .dbd .vbar,'+L+' .dbd .wd i{display:none!important}'
+     +'html.plkon #ptv .ptbt button:first-child{display:none!important}';
+    document.head.appendChild(st);
+    function start(){
+      var v=document.getElementById('view');
+      if(!v){setTimeout(start,300);return}
+      new MutationObserver(lockUI).observe(v,{childList:true});
+      lockUI();
+    }
+    start();
+  }catch(e){console.warn('cadenas Dream board / My life ignoré :',e)}
+})();

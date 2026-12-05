@@ -54,8 +54,8 @@
 })();
 
 /* v89 : page du jour : petit cadenas en haut a droite du bandeau "Another day in paradise".
-   Cadenas ferme = page "barree" : plus aucune modification possible (textes, photos, humeur, icones, objectifs),
-   on peut encore la regarder, faire defiler les photos et changer de jour avec les fleches.
+   Place sur la meme ligne que "Retour", a droite. Cadenas ferme = page "barree" : plus aucune modification possible (textes, photos, humeur, icones, objectifs),
+   on peut encore la regarder, faire defiler les photos, changer de jour (fleches, glissement) et utiliser "Retour".
    Un seul geste pour le fermer ou le rouvrir, pas de code. Etat garde jour par jour dans la cle 'ag-dlock'.
    Tout est dans un try/catch. */
 (function(){
@@ -76,16 +76,29 @@
       var h=_dl();
       try{
         var on=!!ld()[kf()];
-        return h.replace('<div class="dbn">','<div class="dbn"><button class="dlk'+(on?' on':'')+'" aria-label="'+(on?'D\u00e9verrouiller la page':'Verrouiller la page')+'" onclick="dayLock()">'+(on?CLOSED:OPEN)+'</button>'+(on?'<i class="dlkm"></i>':''));
+        var btn='<button class="dlk'+(on?' on':'')+'" aria-label="'+(on?'D\u00e9verrouiller la page':'Verrouiller la page')+'" onclick="dayLock()">'+(on?CLOSED:OPEN)+'</button>'+(on?'<i class="dlkm"></i>':'');
+        /* le cadenas se place sur la meme ligne que "Retour", a droite */
+        var tpl=document.createElement('template');tpl.innerHTML=h;
+        var els=tpl.content.querySelectorAll('button,a,[onclick]'),back=null,i,t;
+        for(i=0;i<els.length;i++){t=(els[i].textContent||'').trim();if(t.length<25&&/retour/i.test(t)){back=els[i];break}}
+        if(back&&back.parentNode){
+          var row=document.createElement('div');row.className='dlkrow';
+          back.parentNode.insertBefore(row,back);row.appendChild(back);row.insertAdjacentHTML('beforeend',btn);
+          return tpl.innerHTML;
+        }
+        /* si "Retour" est introuvable : cadenas dans le coin du bandeau */
+        return h.replace('<div class="dbn">','<div class="dbn">'+btn);
       }catch(e){return h}
     };
     var L='#view:has(.dlkm)';
     var st=document.createElement('style');
-    st.textContent='.dlk{position:absolute;top:8px;right:11px;z-index:6;width:26px;height:26px;border-radius:50%;border:1px solid #e0c2c6;background:rgba(255,255,255,.92);color:#a8707c;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 5px rgba(57,57,59,.18)}'
-     +'.dlk svg{width:14px;height:14px;display:block}'
+    st.textContent='.dlkrow{display:flex;align-items:center;justify-content:space-between;gap:8px}'
+     +'.dlk{position:relative;flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1px solid #e0c2c6;background:rgba(255,255,255,.92);color:#a8707c;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 5px rgba(57,57,59,.18)}'
+     +'.dbn .dlk{position:absolute;top:8px;right:11px;z-index:6}'
+     +'.dlk svg{width:15px;height:15px;display:block}'
      +'.dlk.on{background:#895a64;border-color:#895a64;color:#fff}'
      +L+' *{pointer-events:none!important}'
-     +L+' .dlk,'+L+' .dlk *,'+L+' .dpn,'+L+' .dpn *,'+L+' .dcs{pointer-events:auto!important}'
+     +L+' .dlkrow,'+L+' .dlkrow *,'+L+' .dlk,'+L+' .dlk *,'+L+' .dpn,'+L+' .dpn *,'+L+' .dcs{pointer-events:auto!important}'
      +L+' .dcam,'+L+' .dcp>button{display:none!important}';
     document.head.appendChild(st);
     try{render()}catch(e){}

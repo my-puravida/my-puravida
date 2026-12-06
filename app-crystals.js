@@ -1,4 +1,4 @@
-/* v99 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
+/* v102 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
    Donnees : cle 'ag-crystals' ({c:[{id,n,t,d,b,p,x,a,i}]}), photo = reference idb:<id> (IndexedDB 'agenda-photos'), incluse dans la sauvegarde (apercu des photos).
    Cadenas du Dream board ferme : la page se lit mais ne se modifie plus. Charge apres app-dream.js. Tout est dans un try/catch. */
 (function(){
@@ -83,6 +83,7 @@
       ["septaria|septarian|pierre dragon","Ancrage, Patience, Stabilité","Nodule d’argile aux fissures remplies de calcite jaune : le motif évoque des écailles de dragon.","Associée à l’ancrage, à la patience et à la stabilité.","Pas d’eau (elle se dégrade). Fumée de sauge ou lumière de la lune.","Je suis stable et patiente.","Hématite, Obsidienne, Citrine"],
       ["agate mousse","Nature, Croissance, Calme","Agate translucide aux inclusions vertes en forme de mousse ou de fougère.","Associée à la nature, à la croissance, à la stabilité et au calme.","Eau claire, fumée de sauge ou lumière de la lune.","Je grandis à mon rythme, enracinée dans la nature.","Aventurine verte, Jade, Quartz clair"],
       ["agate noire|onyx|onyx noir","Protection, Force, Ancrage","Agate noire opaque, lisse et brillante une fois polie (souvent vendue sous le nom d’onyx).","Associée à la protection, à la force intérieure et à l’ancrage.","Eau claire ou fumée de sauge.","Je suis forte et protégée.","Obsidienne, Tourmaline noire, Hématite"],
+      ["celestine|celestite","Sérénité, Douceur, Communication","Cristal bleu pâle, doux et translucide, souvent en amas. Pierre de la sérénité et du ciel.","Associée à la paix intérieure, à la douceur et à une communication apaisée.","Pas d’eau (cristal fragile). Fumée de sauge ou lumière de la lune. Éviter le soleil, qui peut la décolorer.","Je respire la paix. Je m’exprime avec douceur.","Sélénite, Quartz clair, Pierre de lune"],
       ["quartz fume","Ancrage, Lâcher-prise, Protection","Quartz brun à gris, translucide.","Associée à l’ancrage et au lâcher-prise face au stress.","Eau claire ou fumée de sauge.","Je laisse partir ce qui me pèse.","Obsidienne, Tourmaline noire, Quartz clair"]
     ];
     function N(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()}
@@ -108,6 +109,9 @@
       }
     }catch(e){}
     try{if(!localStorage.getItem('ag-cr-fill99')){CR.c.forEach(function(c){var e=findKB(c.n);if(!e)return;['t','d','b','p','x','a'].forEach(function(k,j){if(!String(c[k]||'').trim())c[k]=e[j+1]})});save();localStorage.setItem('ag-cr-fill99','1')}}catch(e){}
+    try{if(!localStorage.getItem('ag-cr-cel')){
+      if(!CR.c.some(function(c){return N(c.n)==='celestine'})){var e=findKB('Célestine');CR.c.push({id:nid(),n:'Célestine',t:e[1],d:e[2],b:e[3],p:e[4],x:e[5],a:e[6],i:''});save()}
+      localStorage.setItem('ag-cr-cel','1')}}catch(e){}
     window.cryLock=function(){var o={};try{o=JSON.parse(localStorage.getItem('ag-plk'))||{}}catch(e){}if(o.dream)delete o.dream;else o.dream=1;try{localStorage.setItem('ag-plk',JSON.stringify(o))}catch(e){}render()};
     window.cryOpen=function(){CV=1;render();window.scrollTo(0,0)};
     window.cryBack=function(){if(CV===2)window.cryAuto();CV=0;render();window.scrollTo(0,0)};

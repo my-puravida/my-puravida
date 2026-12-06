@@ -19,3 +19,5 @@
 - Step 34: v94. Section « Belles associations » ajoutée aux fiches de cristaux (`app-crystals.js`, champ `a`). `sw.js` à v94. `index.html`, `sw.js` (v94) et l'image inchangés pour le reste.
 
 - Step 35: v95. Page cristaux : cadenas aussi sur la page « Mes cristaux » (même clé `ag-plk`, `cryLock()`), message quand la liste est vide, cadenas Dream board / My life en verre rose (CSS `.plk` redéfini dans `app-crystals.js`), médaillon plus grand avec étoiles SVG scintillantes. `app-crystals.js` et `sw.js` (v95).
+
+- Step 36: v96. Dream board : cadenas en haut à gauche, médaillon cristal plus petit dans le coin droit. Fiche cristal : remplissage automatique (tableau `KB` de 20 cristaux dans `app-crystals.js`, `cryAuto()`) quand on écrit le nom, seulement dans les champs vides, tout reste modifiable. `app-crystals.js` et `sw.js` (v96).

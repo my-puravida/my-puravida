@@ -1,4 +1,4 @@
-/* v95 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
+/* v96 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
    Donnees : cle 'ag-crystals' ({c:[{id,n,t,d,b,p,x,a,i}]}), photo = reference idb:<id> (IndexedDB 'agenda-photos'), incluse dans la sauvegarde (apercu des photos).
    Cadenas du Dream board ferme : la page se lit mais ne se modifie plus. Charge apres app-dream.js. Tout est dans un try/catch. */
 (function(){
@@ -49,12 +49,45 @@
       }
       h+=top('cryList()','← Mes cristaux');
       h+='<label class="cyp cyph">'+img(c)+(L?'':'<span class="cycam">'+(c.i?'Changer la photo':'Ajouter une photo')+'</span><input type="file" accept="image/*" hidden onchange="cryPic(this)">')+'</label>';
-      h+='<input class="cyf cynm" value="'+E(c.n)+'" placeholder="Nom du cristal"'+ro+' oninput="cryF(\'n\',this.value)">';
-      h+='<input class="cyf cyw" value="'+E(c.t)+'" placeholder="Amour, Calme…"'+ro+' oninput="cryF(\'t\',this.value)">';
-      SEC.forEach(function(s){h+='<h3 class="cyh">'+s[1]+'</h3><textarea class="cyf cyx" rows="2" placeholder="'+s[2]+'"'+ro+' oninput="cryF(\''+s[0]+'\',this.value);cryGrow(this)">'+E(c[s[0]])+'</textarea>'});
+      h+='<input class="cyf cynm" value="'+E(c.n)+'" placeholder="Nom du cristal" data-k="n"'+ro+' oninput="cryF(\'n\',this.value)" onchange="cryAuto()">';
+      if(!L&&!c.n)h+='<p class="cye cyhint">Écris le nom d’un cristal (ex. Améthyste) : les infos se remplissent toutes seules, puis tu peux tout modifier. Informations traditionnelles, non médicales.</p>';
+      h+='<input class="cyf cyw" value="'+E(c.t)+'" placeholder="Amour, Calme…" data-k="t"'+ro+' oninput="cryF(\'t\',this.value)">';
+      SEC.forEach(function(s){h+='<h3 class="cyh">'+s[1]+'</h3><textarea class="cyf cyx" rows="2" data-k="'+s[0]+'" placeholder="'+s[2]+'"'+ro+' oninput="cryF(\''+s[0]+'\',this.value);cryGrow(this)">'+E(c[s[0]])+'</textarea>'});
       if(!L)h+='<button class="cydl" onclick="cryDel(this)">Supprimer ce cristal</button>';
       return h+'</div>';
     }
+    var KB=[
+      ["quartz rose|rose quartz","Amour, Douceur, Apaisement","Quartz rose pâle, translucide ou laiteux. Pierre du cœur, associée à la tendresse et à l’amour de soi.","Traditionnellement associé à l’amour de soi, à la douceur envers soi et les autres, et à l’apaisement des émotions.","Eau tiède, lumière douce de la lune. Éviter le plein soleil prolongé : la couleur peut pâlir.","Je m’accueille avec douceur. J’ouvre mon cœur à l’amour.","Améthyste, Quartz clair, Pierre de lune"],
+      ["amethyste|ametrine","Calme, Intuition, Sommeil","Quartz violet, du lilas au pourpre profond. Pierre de la spiritualité et de la sérénité.","Associée au calme mental, à l’intuition, à la méditation et à un sommeil paisible.","Eau tiède ou fumée de sauge. Éviter le soleil direct, qui peut la décolorer.","Je choisis la paix intérieure. Je fais confiance à mon intuition.","Quartz rose, Quartz clair, Sélénite"],
+      ["citrine","Joie, Confiance, Abondance","Quartz jaune doré, chaleureux et lumineux. Pierre du soleil et de la prospérité.","Associée à l’optimisme, à l’énergie, à la confiance en soi et à l’abondance.","Eau tiède ou fumée de sauge. Selon la tradition, elle se purifie d’elle-même et demande peu d’entretien.","J’attire l’abondance. Je rayonne de confiance.","Cornaline, Œil de tigre, Quartz clair"],
+      ["quartz clair|cristal de roche|quartz|quartz blanc","Clarté, Amplification, Énergie","Quartz incolore et transparent, la « pierre maîtresse » de la lithothérapie.","Traditionnellement associé à la clarté d’esprit et à l’amplification des intentions et des autres pierres.","Eau claire (rincer vite), fumée de sauge, lumière du soleil ou de la lune.","Mon esprit est clair. Mes intentions sont limpides.","Toutes les pierres : il amplifie leurs effets"],
+      ["obsidienne|obsidienne noire","Protection, Ancrage, Vérité","Verre volcanique noir et brillant, formé par le refroidissement rapide de la lave.","Associée à la protection, à l’ancrage et à la lucidité face à soi-même.","Eau claire ou fumée de sauge. Fragile : éviter les chocs.","Je suis protégée et ancrée. Je regarde la vérité avec douceur.","Tourmaline noire, Quartz fumé, Œil de tigre"],
+      ["tourmaline noire|tourmaline","Protection, Ancrage, Bouclier","Cristal noir strié, très utilisé pour la protection.","Associée à la protection énergétique et à l’ancrage, pour se sentir en sécurité.","Eau claire ou fumée de sauge.","Je suis en sécurité. Je laisse ce qui ne m’appartient pas.","Obsidienne, Quartz fumé, Hématite"],
+      ["oeil de tigre","Courage, Confiance, Détermination","Pierre dorée et brune à reflets chatoyants, comme l’œil d’un félin.","Associée au courage, à la confiance en soi et à la détermination.","Fumée de sauge ou lumière de la lune.","J’avance avec courage et confiance.","Citrine, Cornaline, Obsidienne"],
+      ["labradorite","Intuition, Transformation, Magie","Pierre grise à reflets bleus, verts ou dorés (labradorescence).","Associée à l’intuition, à la transformation et à la protection de son énergie.","Fumée de sauge ou lumière de la lune. Éviter l’eau prolongée.","J’accueille le changement. J’écoute ma voix intérieure.","Pierre de lune, Améthyste, Quartz clair"],
+      ["pierre de lune|moonstone","Féminin, Cycles, Intuition","Pierre laiteuse aux reflets nacrés bleutés.","Associée aux cycles, à la féminité, à l’intuition et à l’apaisement émotionnel.","Lumière de la pleine lune ou fumée de sauge. Éviter l’eau prolongée.","Je suis mes cycles avec confiance.","Quartz rose, Labradorite, Améthyste"],
+      ["aventurine verte|aventurine","Chance, Croissance, Sérénité","Quartz vert translucide, parfois pailleté.","Associée à la chance, à l’optimisme, au renouveau et à la croissance.","Eau tiède, fumée de sauge ou lumière de la lune.","Je suis ouverte aux belles opportunités.","Citrine, Quartz rose, Jade"],
+      ["lapis lazuli|lapis","Vérité, Expression, Sagesse","Pierre bleu profond veinée d’or (pyrite).","Associée à l’expression de soi, à la vérité et à la sagesse intérieure.","Pas d’eau (pierre poreuse qui s’abîme). Fumée de sauge ou lumière de la lune.","J’exprime ma vérité avec clarté.","Sodalite, Améthyste, Quartz clair"],
+      ["cornaline","Énergie, Créativité, Vitalité","Agate orange à rouge, chaude et vive.","Associée à la vitalité, à la créativité et à la motivation.","Eau claire, fumée de sauge ou soleil doux.","Je passe à l’action avec joie.","Citrine, Œil de tigre, Jaspe rouge"],
+      ["malachite","Transformation, Cœur, Protection","Pierre verte aux anneaux concentriques.","Associée à la transformation, aux émotions profondes et à la protection.","Jamais dans l’eau (elle contient du cuivre et se dégrade). Fumée de sauge ou lumière de la lune.","J’ose me transformer.","Quartz rose, Aventurine verte, Jade"],
+      ["jade","Harmonie, Chance, Sérénité","Pierre verte douce et lisse, très appréciée en Asie.","Associée à l’harmonie, à la chance et à l’équilibre.","Eau tiède ou lumière de la lune.","Je suis en harmonie avec ma vie.","Aventurine verte, Quartz rose, Malachite"],
+      ["fluorite","Concentration, Clarté, Équilibre","Cristal translucide vert, violet ou bleu, souvent rayé de plusieurs couleurs.","Associée à la concentration, à la clarté mentale et à l’organisation.","Fumée de sauge ou lumière de la lune. Éviter l’eau prolongée et le soleil.","Mon esprit est clair et organisé.","Quartz clair, Améthyste, Sodalite"],
+      ["selenite","Pureté, Paix, Purification","Cristal blanc nacré, doux, fait de gypse.","Associée à la paix, à la clarté et à la purification des autres cristaux.","Jamais d’eau : elle se dissout. Chiffon sec ou fumée de sauge. Elle sert à purifier les autres pierres.","Je me sens légère et en paix.","Toutes les pierres : on les pose dessus pour les recharger"],
+      ["amazonite","Sérénité, Communication, Équilibre","Pierre vert turquoise douce, parfois veinée de blanc.","Associée à la sérénité, à l’équilibre émotionnel et à la communication.","Fumée de sauge ou lumière de la lune. Éviter l’eau prolongée.","Je communique avec calme et honnêteté.","Quartz rose, Jade, Lapis-lazuli"],
+      ["hematite","Ancrage, Concentration, Force","Pierre gris métallique, lourde et brillante.","Associée à l’ancrage, à la concentration et à la force tranquille.","Pas d’eau (elle peut rouiller). Fumée de sauge ou lumière de la lune.","Je suis ancrée et solide.","Tourmaline noire, Obsidienne, Pyrite"],
+      ["pyrite","Abondance, Confiance, Action","Cristal métallique doré, surnommé « l’or des fous ».","Associée à l’abondance, à la confiance en soi et à l’action.","Pas d’eau (elle peut s’oxyder). Fumée de sauge ou lumière de la lune.","Je crois en ma réussite.","Citrine, Œil de tigre, Hématite"],
+      ["quartz fume","Ancrage, Lâcher-prise, Protection","Quartz brun à gris, translucide.","Associée à l’ancrage et au lâcher-prise face au stress.","Eau claire ou fumée de sauge.","Je laisse partir ce qui me pèse.","Obsidienne, Tourmaline noire, Quartz clair"]
+    ];
+    function N(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()}
+    function findKB(n){n=N(n);if(!n)return null;for(var i=0;i<KB.length;i++)if(KB[i][0].split('|').indexOf(n)>=0)return KB[i];return null}
+    window.cryAuto=function(){
+      var c=CR.c[CI];if(!c||lk())return;var e=findKB(c.n);if(!e)return;
+      var ch=0;['t','d','b','p','x','a'].forEach(function(k,j){if(!String(c[k]||'').trim()){c[k]=e[j+1];ch=1}});
+      if(!ch)return;save();
+      [].forEach.call(document.querySelectorAll('.cry [data-k]'),function(f){f.value=c[f.getAttribute('data-k')]||''});
+      [].forEach.call(document.querySelectorAll('.cry textarea'),window.cryGrow);
+      var h=document.querySelector('.cyhint');if(h)h.remove();
+    };
     window.cryLock=function(){var o={};try{o=JSON.parse(localStorage.getItem('ag-plk'))||{}}catch(e){}if(o.dream)delete o.dream;else o.dream=1;try{localStorage.setItem('ag-plk',JSON.stringify(o))}catch(e){}render()};
     window.cryOpen=function(){CV=1;render();window.scrollTo(0,0)};
     window.cryBack=function(){CV=0;render();window.scrollTo(0,0)};
@@ -93,10 +126,10 @@
     var G='linear-gradient(180deg,#fff,#f4f2f1 60%,#e5e2e1) padding-box,linear-gradient(135deg,#f8e8e1,#c99a8f 45%,#f2dad2 70%,#b98d84) border-box';
     var st=document.createElement('style');
     st.textContent='.dbd{position:relative}'
-     +'.dbd:has(.cym) h1.dbt{padding-right:70px;font-size:clamp(40px,11.5vw,50px)}'
-     +'.cym{position:absolute;right:2px;top:46px;width:66px;border:0;background:none;padding:0;cursor:pointer;z-index:5;filter:drop-shadow(0 7px 7px rgba(137,90,100,.3));-webkit-tap-highlight-color:transparent}'
+     +'.dbd:has(.cym) h1.dbt{margin-top:12px}.dbd>.plkrow{justify-content:flex-start!important}'
+     +'.cym{position:absolute;right:0;top:-2px;width:50px;border:0;background:none;padding:0;cursor:pointer;z-index:5;filter:drop-shadow(0 7px 7px rgba(137,90,100,.3));-webkit-tap-highlight-color:transparent}'
      +'.cym img{display:block;width:100%;height:auto}.cym:active{transform:scale(.96)}'
-     +'.cys{position:absolute;left:-22px;top:2px;width:18px;height:18px;animation:cytw 3.2s ease-in-out infinite}.cys2{left:-14px;top:28px;width:11px;height:11px;animation-delay:1.4s}@keyframes cytw{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}'
+     +'.cys{position:absolute;left:-17px;top:4px;width:14px;height:14px;animation:cytw 3.2s ease-in-out infinite}.cys2{left:-10px;top:24px;width:9px;height:9px;animation-delay:1.4s}@keyframes cytw{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}'
      +'#view:has(.plkm) .cym,#view:has(.plkm) .cym *{pointer-events:auto!important}'
      +'#view.dmv:has(.cry){background:linear-gradient(180deg,#fbfaf9,#f1f0ee 60%,#eae9e7)!important}'
      +'.cry{--cyg:'+G+';max-width:520px;margin:0 auto;padding:6px 8px 36px;color:#4a484b}'

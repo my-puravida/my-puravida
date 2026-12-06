@@ -1,4 +1,4 @@
-/* v96 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
+/* v98 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
    Donnees : cle 'ag-crystals' ({c:[{id,n,t,d,b,p,x,a,i}]}), photo = reference idb:<id> (IndexedDB 'agenda-photos'), incluse dans la sauvegarde (apercu des photos).
    Cadenas du Dream board ferme : la page se lit mais ne se modifie plus. Charge apres app-dream.js. Tout est dans un try/catch. */
 (function(){
@@ -76,6 +76,13 @@
       ["amazonite","Sérénité, Communication, Équilibre","Pierre vert turquoise douce, parfois veinée de blanc.","Associée à la sérénité, à l’équilibre émotionnel et à la communication.","Fumée de sauge ou lumière de la lune. Éviter l’eau prolongée.","Je communique avec calme et honnêteté.","Quartz rose, Jade, Lapis-lazuli"],
       ["hematite","Ancrage, Concentration, Force","Pierre gris métallique, lourde et brillante.","Associée à l’ancrage, à la concentration et à la force tranquille.","Pas d’eau (elle peut rouiller). Fumée de sauge ou lumière de la lune.","Je suis ancrée et solide.","Tourmaline noire, Obsidienne, Pyrite"],
       ["pyrite","Abondance, Confiance, Action","Cristal métallique doré, surnommé « l’or des fous ».","Associée à l’abondance, à la confiance en soi et à l’action.","Pas d’eau (elle peut s’oxyder). Fumée de sauge ou lumière de la lune.","Je crois en ma réussite.","Citrine, Œil de tigre, Hématite"],
+      ["oeil de faucon|oeil de faucon bleu|hawk eye|oeil de tigre bleu","Calme, Clarté, Vision","Variété bleu-gris de l’œil de tigre, aux reflets chatoyants dorés et bleutés.","Associée au calme, à la clarté de vision et à la prise de recul.","Fumée de sauge ou lumière de la lune. Éviter l’eau prolongée.","Je prends du recul et je vois clair.","Œil de tigre, Labradorite, Lapis-lazuli"],
+      ["rhodochrosite|rhodonite","Tendresse, Compassion, Réconfort","Pierre rose à rouge aux motifs blancs ou crème, souvent en anneaux ou en fleurs.","Associée à la tendresse envers soi, à la compassion et au réconfort émotionnel.","Pas d’eau (pierre tendre et fragile). Fumée de sauge ou lumière douce de la lune.","Je me réconforte avec tendresse.","Quartz rose, Malachite, Jade"],
+      ["chrysocolle|chrysocolle malachite","Communication, Calme, Douceur","Pierre bleu-vert (cuivre), souvent brute, parfois mêlée de malachite.","Associée à la communication douce, au calme intérieur et à l’expression de soi.","Pas d’eau (fragile, elle contient du cuivre). Fumée de sauge ou lumière de la lune.","J’exprime ce que je ressens avec douceur.","Amazonite, Quartz rose, Malachite"],
+      ["apatite bleue|apatite","Motivation, Clarté, Expression","Pierre bleu profond à turquoise, brillante une fois polie.","Associée à la motivation, à la clarté d’esprit et à l’expression créative.","Fumée de sauge ou lumière de la lune. Éviter l’eau prolongée (pierre assez tendre).","Je vois mes objectifs clairement et j’avance.","Lapis-lazuli, Quartz clair, Fluorite"],
+      ["septaria|septarian|pierre dragon","Ancrage, Patience, Stabilité","Nodule d’argile aux fissures remplies de calcite jaune : le motif évoque des écailles de dragon.","Associée à l’ancrage, à la patience et à la stabilité.","Pas d’eau (elle se dégrade). Fumée de sauge ou lumière de la lune.","Je suis stable et patiente.","Hématite, Obsidienne, Citrine"],
+      ["agate mousse","Nature, Croissance, Calme","Agate translucide aux inclusions vertes en forme de mousse ou de fougère.","Associée à la nature, à la croissance, à la stabilité et au calme.","Eau claire, fumée de sauge ou lumière de la lune.","Je grandis à mon rythme, enracinée dans la nature.","Aventurine verte, Jade, Quartz clair"],
+      ["agate noire|onyx|onyx noir","Protection, Force, Ancrage","Agate noire opaque, lisse et brillante une fois polie (souvent vendue sous le nom d’onyx).","Associée à la protection, à la force intérieure et à l’ancrage.","Eau claire ou fumée de sauge.","Je suis forte et protégée.","Obsidienne, Tourmaline noire, Hématite"],
       ["quartz fume","Ancrage, Lâcher-prise, Protection","Quartz brun à gris, translucide.","Associée à l’ancrage et au lâcher-prise face au stress.","Eau claire ou fumée de sauge.","Je laisse partir ce qui me pèse.","Obsidienne, Tourmaline noire, Quartz clair"]
     ];
     function N(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()}
@@ -88,6 +95,18 @@
       [].forEach.call(document.querySelectorAll('.cry textarea'),window.cryGrow);
       var h=document.querySelector('.cyhint');if(h)h.remove();
     };
+    var SEED=[["Œil de faucon",""],["Rhodochrosite",""],["Chrysocolle",""],["Citrine",""],["Apatite bleue",""],["Septaria",""],["Labradorite",""],["Agate mousse",""],["Agate noire",""],["Améthyste",""],["Quartz rose",""]];
+    try{CR.c.forEach(function(c){if(c.i&&c.i.indexOf('img-cr-')===0)c.i=''});save()}catch(e){}
+    try{
+      if(!localStorage.getItem('ag-cr-seed')){
+        SEED.forEach(function(x){
+          if(CR.c.some(function(c){return N(c.n)===N(x[0])}))return;
+          var e=findKB(x[0])||['','','','','','',''];
+          CR.c.push({id:nid(),n:x[0],t:e[1],d:e[2],b:e[3],p:e[4],x:e[5],a:e[6],i:x[1]});
+        });
+        save();localStorage.setItem('ag-cr-seed','1');
+      }
+    }catch(e){}
     window.cryLock=function(){var o={};try{o=JSON.parse(localStorage.getItem('ag-plk'))||{}}catch(e){}if(o.dream)delete o.dream;else o.dream=1;try{localStorage.setItem('ag-plk',JSON.stringify(o))}catch(e){}render()};
     window.cryOpen=function(){CV=1;render();window.scrollTo(0,0)};
     window.cryBack=function(){CV=0;render();window.scrollTo(0,0)};

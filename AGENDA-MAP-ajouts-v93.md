@@ -21,3 +21,7 @@
 - Step 35: v95. Page cristaux : cadenas aussi sur la page « Mes cristaux » (même clé `ag-plk`, `cryLock()`), message quand la liste est vide, cadenas Dream board / My life en verre rose (CSS `.plk` redéfini dans `app-crystals.js`), médaillon plus grand avec étoiles SVG scintillantes. `app-crystals.js` et `sw.js` (v95).
 
 - Step 36: v96. Dream board : cadenas en haut à gauche, médaillon cristal plus petit dans le coin droit. Fiche cristal : remplissage automatique (tableau `KB` de 20 cristaux dans `app-crystals.js`, `cryAuto()`) quand on écrit le nom, seulement dans les champs vides, tout reste modifiable. `app-crystals.js` et `sw.js` (v96).
+
+- Step 37: v97. 7 cristaux ajoutés à la liste automatique (œil de faucon, rhodochrosite, chrysocolle, apatite bleue, septaria, agate mousse, agate noire). Ma collection de départ (11 cristaux, sans photos (à ajouter par toi)) se crée une seule fois (clé `ag-cr-seed`). `app-crystals.js`, `sw.js` (v97).
+
+- Step 38: v98. Collection de départ sans photos (descriptions seulement) ; les images `img-cr-*.webp` ne sont pas utilisées et ne doivent pas être envoyées. `app-crystals.js` et `sw.js` (v98).

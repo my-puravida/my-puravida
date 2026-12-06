@@ -25,3 +25,5 @@
 - Step 37: v97. 7 cristaux ajoutés à la liste automatique (œil de faucon, rhodochrosite, chrysocolle, apatite bleue, septaria, agate mousse, agate noire). Ma collection de départ (11 cristaux, sans photos (à ajouter par toi)) se crée une seule fois (clé `ag-cr-seed`). `app-crystals.js`, `sw.js` (v97).
 
 - Step 38: v98. Collection de départ sans photos (descriptions seulement) ; les images `img-cr-*.webp` ne sont pas utilisées et ne doivent pas être envoyées. `app-crystals.js` et `sw.js` (v98).
+
+- Step 39: v99. Page cristaux : nom de la carte dans un encadré vitré avec reflets (comme les albums de My life), mots en pastilles verre fin gris argenté. Correction : les fiches existantes aux champs vides (ex. Améthyste) sont remplies une seule fois (clé `ag-cr-fill99`) et le remplissage se fait aussi en quittant la fiche. `app-crystals.js` et `sw.js` (v99).

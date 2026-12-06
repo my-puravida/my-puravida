@@ -1,4 +1,4 @@
-/* v98 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
+/* v99 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
    Donnees : cle 'ag-crystals' ({c:[{id,n,t,d,b,p,x,a,i}]}), photo = reference idb:<id> (IndexedDB 'agenda-photos'), incluse dans la sauvegarde (apercu des photos).
    Cadenas du Dream board ferme : la page se lit mais ne se modifie plus. Charge apres app-dream.js. Tout est dans un try/catch. */
 (function(){
@@ -107,10 +107,11 @@
         save();localStorage.setItem('ag-cr-seed','1');
       }
     }catch(e){}
+    try{if(!localStorage.getItem('ag-cr-fill99')){CR.c.forEach(function(c){var e=findKB(c.n);if(!e)return;['t','d','b','p','x','a'].forEach(function(k,j){if(!String(c[k]||'').trim())c[k]=e[j+1]})});save();localStorage.setItem('ag-cr-fill99','1')}}catch(e){}
     window.cryLock=function(){var o={};try{o=JSON.parse(localStorage.getItem('ag-plk'))||{}}catch(e){}if(o.dream)delete o.dream;else o.dream=1;try{localStorage.setItem('ag-plk',JSON.stringify(o))}catch(e){}render()};
     window.cryOpen=function(){CV=1;render();window.scrollTo(0,0)};
-    window.cryBack=function(){CV=0;render();window.scrollTo(0,0)};
-    window.cryList=function(){CV=1;render();window.scrollTo(0,0)};
+    window.cryBack=function(){if(CV===2)window.cryAuto();CV=0;render();window.scrollTo(0,0)};
+    window.cryList=function(){if(CV===2)window.cryAuto();CV=1;render();window.scrollTo(0,0)};
     window.cryDet=function(k){CI=k;CV=2;AR=0;render();window.scrollTo(0,0)};
     window.cryAdd=function(){if(lk())return;CR.c.push({id:nid(),n:'',t:'',d:'',b:'',p:'',x:'',a:'',i:''});save();CI=CR.c.length-1;CV=2;AR=0;render();window.scrollTo(0,0)};
     window.cryF=function(k,v){var c=CR.c[CI];if(!c||lk())return;c[k]=v;save()};
@@ -158,8 +159,10 @@
      +'.cyc{border:0;padding:0;text-align:left;background:none;font:inherit;color:inherit;cursor:pointer}'
      +'.cyp{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#fdfdfc,#efe6e4);box-shadow:0 18px 24px -12px rgba(57,57,59,.55)}'
      +'.cyp img{width:100%;height:100%;object-fit:cover;display:block}.cyp svg{width:46%;opacity:.55}'
-     +'.cyn{position:relative;margin:-14px -6px 0;border:2px solid transparent;border-radius:16px;background:var(--cyg);padding:8px;text-align:center;font:700 14px Lora,serif;color:#39393b;box-shadow:inset 0 2px #fff,0 12px 16px -10px rgba(57,57,59,.5)}'
-     +'.cych{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 0}.cych span{font:600 11px Lora,serif;color:#895a64;background:#f6e9eb;border-radius:999px;padding:3px 10px}'
+     +'.cyn{position:relative;z-index:2;box-sizing:border-box;margin:-14px -6px 12px;padding:10px 12px;text-align:center;overflow:hidden;border-radius:16px;border:2px solid rgba(204,183,179,.95);font:700 15px Lora,serif;color:#39393b;text-shadow:0 1px 0 rgba(255,255,255,.9);background:linear-gradient(180deg,#f1eeed 0%,#e4dfdd 48%,#d6d0ce 52%,#efeceb 100%);box-shadow:inset 0 2px 1px #fff,inset 0 -3px 4px rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.65),inset 0 -14px 16px -10px rgba(110,96,92,.5),0 18px 22px -10px rgba(57,57,59,.65),0 4px 7px rgba(57,57,59,.22)}'
+     +'.cyn::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 8%,rgba(255,255,255,.95) 26%,rgba(255,255,255,.95) 34%,rgba(255,255,255,0) 46%),linear-gradient(105deg,rgba(255,255,255,0) 54%,rgba(255,255,255,.85) 60%,rgba(255,255,255,0) 66%)}'
+     +'.cyn::after{content:"";position:absolute;left:5px;right:5px;top:3px;height:46%;z-index:-1;pointer-events:none;border-radius:12px 12px 40px 40px/12px 12px 14px 14px;background:linear-gradient(180deg,#fff,rgba(255,255,255,.35))}'
+     +'.cych{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0}.cych span{background:linear-gradient(#fff,#f1efee) padding-box,linear-gradient(135deg,#fff,#d9d8d6 50%,#c6c5c3) border-box;border:1.5px solid transparent;color:#4a484b;font:500 11px Lora,serif;border-radius:999px;padding:3px 10px;box-shadow:0 4px 6px -4px rgba(82,81,86,.4)}'
      +'.cya{border:2px dashed #d9b0b6;border-radius:20px;background:rgba(255,255,255,.5);aspect-ratio:1/1;color:#895a64;display:flex;flex-direction:column;align-items:center;justify-content:center;font:13px Lora,serif;cursor:pointer}.cya i{font:300 36px Georgia,serif;font-style:normal}'
      +'.cyph{position:relative;aspect-ratio:4/3;border-radius:24px;margin-top:8px;cursor:pointer}'
      +'.cycam{position:absolute;right:10px;bottom:10px;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;font:600 11px Lora,serif;color:#895a64}'

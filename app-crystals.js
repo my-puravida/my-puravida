@@ -1,4 +1,4 @@
-/* v94 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
+/* v95 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
    Donnees : cle 'ag-crystals' ({c:[{id,n,t,d,b,p,x,a,i}]}), photo = reference idb:<id> (IndexedDB 'agenda-photos'), incluse dans la sauvegarde (apercu des photos).
    Cadenas du Dream board ferme : la page se lit mais ne se modifie plus. Charge apres app-dream.js. Tout est dans un try/catch. */
 (function(){
@@ -35,16 +35,19 @@
     var SEC=[['d','Description','Pierre, couleur, origine…'],['b','Bienfaits','Ce que ce cristal m’apporte…'],['p','Purification','Comment je le purifie et le recharge…'],['x','Intentions','Mes intentions avec ce cristal…'],['a','Belles associations','Les cristaux qui s’accordent bien avec lui…']];
     function chips(c){var a=String(c.t||'').split(',').map(function(x){return x.trim()}).filter(Boolean);return a.length?'<div class="cych">'+a.map(function(x){return '<span>'+E(x)+'</span>'}).join('')+'</div>':''}
     function img(c){return c.i?'<img src="'+E(c.i)+'" alt="">':GEM}
+    var LO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.4-2.1"/></svg>',LC=LO.replace('M8 11V8a4 4 0 0 1 7.4-2.1','M8 11V8a4 4 0 0 1 8 0v3');
+    var ST='<svg class="cys" viewBox="0 0 24 24"><path fill="#cdb892" d="M12 1C12.6 7 16 11.4 23 12 16 12.6 12.6 17 12 23 11.4 17 8 12.6 1 12 8 11.4 11.4 7 12 1Z"/></svg>';
+    function top(fn,t){var L=lk();return '<div class="plkrow cyrow"><button class="cyb" onclick="'+fn+'">'+t+'</button><button class="plk'+(L?' on':'')+'" aria-label="'+(L?'Déverrouiller la page':'Verrouiller la page')+'" onclick="cryLock()">'+(L?LC:LO)+'</button></div>'}
     function page(){
       var L=lk(),ro=L?' readonly':'',h='<div class="cry'+(L?' cylk':'')+'">',c=CR.c[CI];
       if(CV===2&&!c)CV=1;
       if(CV===1){
-        h+='<button class="cyb" onclick="cryBack()">← Dream board</button><h1 class="cyt">Mes cristaux</h1><div class="cyg">';
+        h+=top('cryBack()','← Dream board')+'<h1 class="cyt">Mes cristaux</h1>'+(CR.c.length?'':'<p class="cye">'+(L?'Aucun cristal pour l’instant. Ouvre le cadenas pour en ajouter.':'Ta collection commence ici : ajoute ton premier cristal.')+'</p>')+'<div class="cyg">';
         CR.c.forEach(function(x,k){h+='<button class="cyc" onclick="cryDet('+k+')"><div class="cyp">'+img(x)+'</div><div class="cyn">'+(E(x.n)||'Sans nom')+'</div>'+chips(x)+'</button>'});
         if(!L)h+='<button class="cya" onclick="cryAdd()"><i>+</i>Ajouter un cristal</button>';
         return h+'</div></div>';
       }
-      h+='<button class="cyb" onclick="cryList()">← Mes cristaux</button>';
+      h+=top('cryList()','← Mes cristaux');
       h+='<label class="cyp cyph">'+img(c)+(L?'':'<span class="cycam">'+(c.i?'Changer la photo':'Ajouter une photo')+'</span><input type="file" accept="image/*" hidden onchange="cryPic(this)">')+'</label>';
       h+='<input class="cyf cynm" value="'+E(c.n)+'" placeholder="Nom du cristal"'+ro+' oninput="cryF(\'n\',this.value)">';
       h+='<input class="cyf cyw" value="'+E(c.t)+'" placeholder="Amour, Calme…"'+ro+' oninput="cryF(\'t\',this.value)">';
@@ -52,6 +55,7 @@
       if(!L)h+='<button class="cydl" onclick="cryDel(this)">Supprimer ce cristal</button>';
       return h+'</div>';
     }
+    window.cryLock=function(){var o={};try{o=JSON.parse(localStorage.getItem('ag-plk'))||{}}catch(e){}if(o.dream)delete o.dream;else o.dream=1;try{localStorage.setItem('ag-plk',JSON.stringify(o))}catch(e){}render()};
     window.cryOpen=function(){CV=1;render();window.scrollTo(0,0)};
     window.cryBack=function(){CV=0;render();window.scrollTo(0,0)};
     window.cryList=function(){CV=1;render();window.scrollTo(0,0)};
@@ -76,7 +80,7 @@
       if(isPast())return _vp();
       if(CV)return page();
       var h=_vp();
-      return h.indexOf('class="dbd"')<0?h:h.replace('<div class="dbd">','<div class="dbd"><button class="cym" aria-label="Mes cristaux" onclick="cryOpen()"><img src="img-crystal-medal.webp" alt=""><i class="cys">✦</i><i class="cys cys2">✦</i></button>');
+      return h.indexOf('class="dbd"')<0?h:h.replace('<div class="dbd">','<div class="dbd"><button class="cym" aria-label="Mes cristaux" onclick="cryOpen()"><img src="img-crystal-medal.webp" alt="">'+ST+ST.replace('class="cys"','class="cys cys2"')+'</button>');
     };
     var _rd=render;
     render=function(){
@@ -89,10 +93,10 @@
     var G='linear-gradient(180deg,#fff,#f4f2f1 60%,#e5e2e1) padding-box,linear-gradient(135deg,#f8e8e1,#c99a8f 45%,#f2dad2 70%,#b98d84) border-box';
     var st=document.createElement('style');
     st.textContent='.dbd{position:relative}'
-     +'.dbd:has(.cym) h1.dbt{padding-right:60px;font-size:clamp(40px,11.5vw,50px)}'
-     +'.cym{position:absolute;right:4px;top:38px;width:58px;border:0;background:none;padding:0;cursor:pointer;z-index:5;filter:drop-shadow(0 8px 8px rgba(57,57,59,.3));-webkit-tap-highlight-color:transparent}'
+     +'.dbd:has(.cym) h1.dbt{padding-right:70px;font-size:clamp(40px,11.5vw,50px)}'
+     +'.cym{position:absolute;right:2px;top:46px;width:66px;border:0;background:none;padding:0;cursor:pointer;z-index:5;filter:drop-shadow(0 7px 7px rgba(137,90,100,.3));-webkit-tap-highlight-color:transparent}'
      +'.cym img{display:block;width:100%;height:auto}.cym:active{transform:scale(.96)}'
-     +'.cys{position:absolute;left:-18px;top:4px;color:#cdb892;font-style:normal;font-size:16px;line-height:1}.cys2{left:-12px;top:28px;font-size:10px}'
+     +'.cys{position:absolute;left:-22px;top:2px;width:18px;height:18px;animation:cytw 3.2s ease-in-out infinite}.cys2{left:-14px;top:28px;width:11px;height:11px;animation-delay:1.4s}@keyframes cytw{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}'
      +'#view:has(.plkm) .cym,#view:has(.plkm) .cym *{pointer-events:auto!important}'
      +'#view.dmv:has(.cry){background:linear-gradient(180deg,#fbfaf9,#f1f0ee 60%,#eae9e7)!important}'
      +'.cry{--cyg:'+G+';max-width:520px;margin:0 auto;padding:6px 8px 36px;color:#4a484b}'
@@ -111,7 +115,13 @@
      +'.cyf.cynm{margin-top:16px;text-align:center;font:400 34px/1.3 "Great Vibes",cursive}'
      +'.cyf.cyw{margin-top:10px;text-align:center}'
      +'.cyh{font:400 30px Allura,cursive;margin:18px 0 4px;color:#4a484b}'
-     +'.cydl{display:block;margin:22px auto 0;border:0;background:none;color:#895a64;font:600 14px Lora,serif;cursor:pointer}';
+     +'.cydl{display:block;margin:22px auto 0;border:0;background:none;color:#895a64;font:600 14px Lora,serif;cursor:pointer}'
+     +'.cyrow{justify-content:space-between!important}.cye{text-align:center;font:italic 15px/1.5 Lora,serif;color:#895a64;margin:0 12px 18px}'
+     +'.plk{width:34px!important;height:34px!important;border:2px solid transparent!important;color:#6a5a5e!important;'
+     +'background:radial-gradient(ellipse 60% 30% at 50% 10%,#fff,rgba(255,255,255,0)) padding-box,linear-gradient(180deg,#fff,#efedec) padding-box,linear-gradient(135deg,#f8e8e1,#c99a8f 45%,#f2dad2 70%,#b98d84) border-box!important;'
+     +'box-shadow:inset 0 2px 0 #fff,inset 0 -5px 6px -4px rgba(110,96,92,.3),0 7px 10px -5px rgba(82,81,86,.45)!important}'
+     +'.plk.on{color:#fff!important;background:radial-gradient(ellipse 60% 30% at 50% 10%,rgba(255,255,255,.45),rgba(255,255,255,0)) padding-box,linear-gradient(180deg,#6b6a6d,#3b3a3d 55%,#222124) padding-box,linear-gradient(135deg,#f8e8e1,#c99a8f 45%,#f2dad2 70%,#b98d84) border-box!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 8px 12px -6px rgba(40,40,44,.6)!important}'
+     +'.plk svg{width:17px!important;height:17px!important}';
     document.head.appendChild(st);
     try{render()}catch(e){}
   }catch(e){console.warn('app-crystals.js ignoré :',e)}

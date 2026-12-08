@@ -1,4 +1,4 @@
-/* v106 (base v105) : page "Cristals" (nouveau modele) : liste de cartes en ordre alphabetique, "Associations des cristals" (ajout / modification / suppression), "Mes intentions".
+/* v109 (base v105) : "+" pour agrandir chaque encadre de la fiche (Fermer en bas) ; recherche (loupe) dans Associations, 11 associations de plus ; page "Cristals" (nouveau modele) : liste de cartes en ordre alphabetique, "Associations des cristals" (ajout / modification / suppression), "Mes intentions".
    Charge apres app-crystals.js : la fiche d'un cristal (photo, nom, mots, description, bienfaits, purification, intentions) reste celle de app-crystals.js.
    Donnees des cristaux : cle 'ag-crystals' (lue seulement ici, jamais ecrite). Associations : cle 'ag-cr-assoc' ([{id,n,s:[noms],d,i,p}]).
    Cadenas du Dream board ferme : tout se lit, rien ne se modifie. Tout est dans un try/catch. */
@@ -44,11 +44,12 @@
       return h+'<div class="c2g c2pill" onclick="cry2Go(3)">'+CLU+'<span>Associations des cristals</span></div>'+foot()+'</div>';
     }
     function pgAssoc(){
-      var L=lk(),g=G()||[],cs=C(),h='<div class="cr2">'+hdr('cry2Go(1)','← Cristals','Associations','Un besoin • des pierres • une intention');
+      var L=lk(),g=G()||[],cs=C(),h='<div class="cr2">'+hdr('cry2Go(1)','← Cristals','Associations','Un besoin • des pierres • une intention')+SRCH;
       g.forEach(function(a,i){
-        h+='<div class="c2g c2a"'+(L?'':' onclick="cryAF('+i+')"')+'><div class="c2ah"><h3>'+E(a.n)+'</h3>'+(L?'':'<span class="c2ed">✎</span>')+'</div><div class="c2sc">'+(a.s||[]).map(function(n){return chip(n,cs)}).join('')+'</div>'
+        h+='<div class="c2g c2a" data-q="'+qtxt(a,cs)+'"'+(L?'':' onclick="cryAF('+i+')"')+'><div class="c2ah"><h3>'+E(a.n)+'</h3>'+(L?'':'<span class="c2ed">✎</span>')+'</div><div class="c2sc">'+(a.s||[]).map(function(n){return chip(n,cs)}).join('')+'</div>'
           +(a.d?'<p>'+E(a.d)+'</p>':'')+(a.i?'<div class="c2q"><span>“</span>'+E(a.i)+'</div>':'')+(a.p?'<div class="c2pf"><b>Purifier</b>'+E(a.p)+'</div>':'')+'</div>';
       });
+      h+='<p class="c2e" id="c2none" style="display:none">Aucune association trouvée. Tu peux en créer une avec le bouton du bas.</p>';
       if(!g.length)h+='<p class="c2e">'+(L?'Aucune association pour l’instant.':'Crée ta première association.')+'</p>';
       h+='<div class="c2g c2pill c2addb'+(L?' c2lkd':'')+'" onclick="cryAF(-1)"><span>'+(L?'Page verrouillée : ouvre le cadenas pour ajouter':'+ Ajouter une association')+'</span></div>';
       return h+'</div>';
@@ -73,6 +74,33 @@
       if(!n)h+='<p class="c2e">Écris les intentions dans la fiche d’un cristal : elles apparaîtront ici.</p>';
       return h+foot()+'</div>';
     }
+    var A2=[
+      {n:'Confiance en soi',s:['Agate cornaline','Citrine','Hypersthène'],d:'La cornaline donne du courage, la citrine de la lumière, l’hypersthène aide à rester calme sous pression.',i:'J’ai confiance en moi et j’ose avancer.',p:'Hypersthène : pas d’eau prolongée. Citrine : pas de soleil prolongé.'},
+      {n:'Joie de vivre',s:['Jaspe océan','Chrysoprase','Quartz arc-en-ciel'],d:'Pour retrouver la légèreté et se réjouir des petites choses.',i:'Je choisis la joie, ici et maintenant.',p:'Rinçage rapide possible. Chrysoprase : pas de soleil prolongé. Quartz arc-en-ciel : fragile.'},
+      {n:'Prospérité et chance',s:['Citrine','Chrysoprase','Agate verte rayée'],d:'Pour attirer l’abondance et rester ouverte aux belles opportunités.',i:'J’attire l’abondance, la chance et les belles opportunités.',p:'Fumée de sauge ou lune. Citrine et chrysoprase : pas de soleil prolongé.'},
+      {n:'Communication douce',s:['Quartz bleu','Agate bleue rayée','Chrysocolle'],d:'Pour dire les choses avec calme et écouter avec ouverture.',i:'Je m’exprime avec clarté et douceur.',p:'Chrysocolle sans eau. Agate bleue : pas de soleil prolongé.'},
+      {n:'Sérénité du soir',s:['Agate violette rayée','Agate bleue','Célestine','Améthyste'],d:'À poser sur la table de nuit pour clore la journée.',i:'Je dépose la journée, je m’endors en paix.',p:'Célestine sans eau. Agates et améthyste : pas de soleil prolongé.'},
+      {n:'Énergie et motivation',s:['Agate cornaline','Apatite bleue','Citrine'],d:'Pour se lancer dans un projet ou retrouver de l’élan.',i:'J’ai l’énergie d’avancer, un pas après l’autre.',p:'Apatite sans eau. Cornaline : rinçage rapide possible.'},
+      {n:'Cœur ouvert et tendresse',s:['Agate rose magenta','Quartz rose','Rhodochrosite','Chrysoprase'],d:'Pour se traiter avec douceur et accueillir l’amour.',i:'J’ouvre mon cœur avec tendresse.',p:'Rhodochrosite sans eau. Agate rose et quartz rose : pas de soleil prolongé.'},
+      {n:'Nouveau départ',s:['Quartz arc-en-ciel','Cristal de roche','Flower agate'],d:'Pour commencer une nouvelle étape en douceur, l’esprit clair.',i:'Je commence une page nouvelle avec confiance.',p:'Rinçage rapide possible, fumée de sauge ou lune.'},
+      {n:'Purification et recharge',s:['Sélénite','Cristal de roche','Quartz arc-en-ciel'],d:'La sélénite purifie et recharge les pierres posées dessus ; le cristal de roche amplifie.',i:'Je me purifie et je me recharge.',p:'Sélénite jamais dans l’eau : chiffon sec, fumée de sauge ou lune.'},
+      {n:'Stabilité émotionnelle',s:['Hypersthène','Agate verte rayée','Agate noire rayée'],d:'Pour traverser les moments de stress ou de changement.',i:'Je reste stable et en paix.',p:'Hypersthène : pas d’eau prolongée. Agates : rinçage rapide possible.'},
+      {n:'Créativité',s:['Agate cornaline','Agate violette','Quartz arc-en-ciel','Chrysocolle'],d:'Pour laisser venir les idées et oser créer.',i:'J’invite la créativité dans ma journée.',p:'Chrysocolle sans eau. Quartz arc-en-ciel : fragile.'}];
+    try{if(!localStorage.getItem('ag-cr-assoc2')){var g0=G()||[];A2.forEach(function(a){if(!g0.some(function(x){return N(x.n)===N(a.n)})){a.id=nid();g0.push(a)}});sG(g0);localStorage.setItem('ag-cr-assoc2','1')}}catch(e){}
+    var MAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
+    var SRCH='<div class="c2g c2sr">'+MAG+'<input id="c2q" type="search" placeholder="Chercher : abondance, calme, amour…" oninput="cryAQ(this.value)"></div><div class="c2qs">'+['Abondance','Amour','Calme','Sommeil','Protection','Confiance','Énergie','Clarté','Joie','Intuition'].map(function(w){return '<span onclick="cryAQ2(this.textContent)">'+w+'</span>'}).join('')+'</div>';
+    function qtxt(a,cs){var t=[a.n,(a.s||[]).join(' '),a.d,a.i,a.p];(a.s||[]).forEach(function(n){cs.forEach(function(c){if(N(c.n)===N(n))t.push(c.t)})});return N(t.join(' '))}
+    window.cryAQ=function(v){var q=N(v).split(' ').filter(Boolean),n=0;[].forEach.call(document.querySelectorAll('.c2a'),function(el){var t=el.getAttribute('data-q')||'',ok=q.every(function(w){return t.indexOf(w)>=0});el.style.display=ok?'':'none';if(ok)n++});var z=document.getElementById('c2none');if(z)z.style.display=(q.length&&!n)?'':'none'};
+    window.cryAQ2=function(w){var i=document.getElementById('c2q');if(i)i.value=w;window.cryAQ(w)};
+    function decor(){
+      [].forEach.call(document.querySelectorAll('.cry textarea.cyx'),function(t){
+        var h=t.previousElementSibling;if(!h||String(h.className).indexOf('cyh')<0||h.querySelector('.c2plus'))return;
+        var b=document.createElement('button');b.className='c2plus';b.type='button';b.setAttribute('aria-label','Agrandir');b.textContent='+';b.setAttribute('onclick','c2Big(this)');h.appendChild(b);
+        var c=document.createElement('button');c.className='c2close';c.type='button';c.textContent='Fermer';c.setAttribute('onclick','c2Sm(this)');t.parentNode.insertBefore(c,t.nextSibling);
+      });
+    }
+    window.c2Big=function(b){var h=b.parentNode,t=h.nextElementSibling;t.classList.add('c2big');h.classList.add('c2on');if(window.cryGrow)window.cryGrow(t)};
+    window.c2Sm=function(b){var t=b.previousElementSibling,h=t.previousElementSibling;t.classList.remove('c2big');h.classList.remove('c2on');t.style.height='';if(window.cryGrow)window.cryGrow(t);h.scrollIntoView({behavior:'smooth',block:'start'})};
     var _dt=window.cryDet,_bk=window.cryBack,_ad=window.cryAdd;
     window.cryOpen=function(){V=1;render();window.scrollTo(0,0)};
     window.cryList=function(){V=1;_bk()};
@@ -104,6 +132,7 @@
       if(V&&!(TABS[cur]==='Dream board'&&dk===null&&wk===null&&mo===null&&ya===null))V=0;
       var r=_r.apply(this,arguments);
       [].forEach.call(document.querySelectorAll('.cyb'),function(b){if(b.textContent==='← Mes cristaux')b.textContent='← Cristals'});
+      decor();
       return r;
     };
     if(typeof swipeNav!=='undefined'){var _s=swipeNav;swipeNav=function(){if(V)return;return _s.apply(this,arguments)}}
@@ -140,7 +169,12 @@
      +'.c2fm label{display:block;margin:12px 0 4px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#a39089;font-weight:600}'
      +'.c2fm input,.c2fm textarea{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:16px;border:1px solid rgba(175,165,160,.5);background:rgba(255,255,255,.75);font:inherit;font-size:18px;color:inherit}.c2fm textarea{min-height:64px;resize:vertical}'
      +'.c2ch{cursor:pointer;padding:6px 12px}.c2ch.on{background:'+SD+',linear-gradient(160deg,#4d4747,#1f1b1b);color:#fff}'
-     +'.c2bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}.c2bt button{padding:10px 20px;border-radius:30px;font-size:16px}';
+     +'.c2bt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}.c2bt button{padding:10px 20px;border-radius:30px;font-size:16px}'
+     +'.c2sr{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:30px;margin-bottom:10px;cursor:text}.c2sr svg{width:22px;height:22px;flex:none;color:#8a6f6a}.c2sr input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:18px;color:inherit;outline:none;-webkit-appearance:none}'
+     +'.c2qs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.c2qs span{padding:4px 12px;border-radius:20px;font-size:14px;cursor:pointer;background:'+SH+',#fff9;border:1px solid rgba(175,165,160,.35);box-shadow:'+SB+'}'
+     +'.cry .cyx{max-height:9.5em;overflow:auto}.cry .cyx.c2big{max-height:none;min-height:55vh;overflow:hidden}.cry .cyh{display:flex;align-items:center;justify-content:space-between}'
+     +'.c2plus{flex:none;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(175,165,160,.5);background:'+SH+',#fff8;box-shadow:'+SB+';font:400 22px/1 Georgia,serif;color:#756d6a;cursor:pointer}.cyh.c2on .c2plus{display:none}'
+     +'.c2close{display:none;margin:12px auto 0;padding:10px 26px;border-radius:30px;border:1px solid rgba(175,165,160,.55);background:'+SH+',#fff8;box-shadow:'+SB+';font:500 17px Cormorant Garamond,Georgia,serif;color:#2a2323;cursor:pointer}.c2big+.c2close{display:block}';
     document.head.appendChild(st);
     try{render()}catch(e){}
   }catch(e){console.warn('app-crystals2.js ignoré :',e)}

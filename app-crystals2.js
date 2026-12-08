@@ -1,4 +1,4 @@
-/* v105 : page "Cristals" (nouveau modele) : liste de cartes en ordre alphabetique, "Associations des cristals" (ajout / modification / suppression), "Mes intentions".
+/* v106 (base v105) : page "Cristals" (nouveau modele) : liste de cartes en ordre alphabetique, "Associations des cristals" (ajout / modification / suppression), "Mes intentions".
    Charge apres app-crystals.js : la fiche d'un cristal (photo, nom, mots, description, bienfaits, purification, intentions) reste celle de app-crystals.js.
    Donnees des cristaux : cle 'ag-crystals' (lue seulement ici, jamais ecrite). Associations : cle 'ag-cr-assoc' ([{id,n,s:[noms],d,i,p}]).
    Cadenas du Dream board ferme : tout se lit, rien ne se modifie. Tout est dans un try/catch. */
@@ -50,7 +50,7 @@
           +(a.d?'<p>'+E(a.d)+'</p>':'')+(a.i?'<div class="c2q"><span>“</span>'+E(a.i)+'</div>':'')+(a.p?'<div class="c2pf"><b>Purifier</b>'+E(a.p)+'</div>':'')+'</div>';
       });
       if(!g.length)h+='<p class="c2e">'+(L?'Aucune association pour l’instant.':'Crée ta première association.')+'</p>';
-      if(!L)h+='<div class="c2g c2pill c2addb" onclick="cryAF(-1)"><span>+ Ajouter une association</span></div>';
+      h+='<div class="c2g c2pill c2addb'+(L?' c2lkd':'')+'" onclick="cryAF(-1)"><span>'+(L?'Page verrouillée : ouvre le cadenas pour ajouter':'+ Ajouter une association')+'</span></div>';
       return h+'</div>';
     }
     function pgForm(){
@@ -125,7 +125,7 @@
      +'.c2gm{display:grid;place-items:center;width:100%;height:100%}.c2gm svg{width:55%;opacity:.9}'
      +'.c2t{min-width:0;flex:1}.c2t b{display:block;font-size:16px;line-height:1.05;font-weight:600}.c2t em{display:block;font-size:13px;line-height:1.12;color:#756d6a;margin-top:3px;font-style:italic}'
      +'.c2add{flex-direction:column;justify-content:center;color:#756d6a;font-size:14px;text-align:center}.c2add i{font:300 30px Georgia,serif;font-style:normal;line-height:1}'
-     +'.c2pill{display:flex;align-items:center;gap:12px;margin:16px auto 6px;padding:12px 16px;border-radius:44px;width:92%;box-sizing:border-box}.c2pill span{flex:1;text-align:center;font:italic 500 22px/1.1 Cormorant Garamond,Georgia,serif}.c2pill svg{width:36px;flex:none;color:#8a6f6a}.c2addb{margin-top:10px}'
+     +'.c2pill{display:flex;align-items:center;gap:12px;margin:16px auto 6px;padding:12px 16px;border-radius:44px;width:92%;box-sizing:border-box}.c2pill span{flex:1;text-align:center;font:italic 500 22px/1.1 Cormorant Garamond,Georgia,serif}.c2pill svg{width:36px;flex:none;color:#8a6f6a}.c2addb{margin-top:10px}.c2lkd{opacity:.75}.c2lkd span{font-size:17px}'
      +'.c2n{display:flex;gap:8px;margin-top:6px}.c2n .c2g{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 4px;border-radius:30px;font-size:16px;white-space:nowrap}.c2n svg{width:20px;height:20px;flex:none;color:#8a6f6a}'
      +'.c2n .on{background:'+SD+',linear-gradient(160deg,#4d4747,#1f1b1b);color:#fff;box-shadow:0 5px 10px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.35),inset 0 -7px 10px rgba(0,0,0,.4)}.c2n .on svg{color:#fff}'
      +'.c2e{text-align:center;font-style:italic;font-size:16px;color:#756d6a;margin:12px}'

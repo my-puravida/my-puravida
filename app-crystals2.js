@@ -1,4 +1,4 @@
-/* v109 (base v105) : "+" pour agrandir chaque encadre de la fiche (Fermer en bas) ; recherche (loupe) dans Associations, 11 associations de plus ; page "Cristals" (nouveau modele) : liste de cartes en ordre alphabetique, "Associations des cristals" (ajout / modification / suppression), "Mes intentions".
+/* v110 (base v105) : encadre "Les 12 grandes familles de bienfaits" ; "+" pour agrandir chaque encadre de la fiche (Fermer en bas) ; recherche (loupe) dans Associations, 11 associations de plus ; page "Cristals" (nouveau modele) : liste de cartes en ordre alphabetique, "Associations des cristals" (ajout / modification / suppression), "Mes intentions".
    Charge apres app-crystals.js : la fiche d'un cristal (photo, nom, mots, description, bienfaits, purification, intentions) reste celle de app-crystals.js.
    Donnees des cristaux : cle 'ag-crystals' (lue seulement ici, jamais ecrite). Associations : cle 'ag-cr-assoc' ([{id,n,s:[noms],d,i,p}]).
    Cadenas du Dream board ferme : tout se lit, rien ne se modifie. Tout est dans un try/catch. */
@@ -41,7 +41,7 @@
       if(!L)h+='<div class="c2g c2c c2add" onclick="cryAdd2()"><i>+</i>Ajouter un cristal</div>';
       h+='</div>';
       if(!cs.length)h+='<p class="c2e">'+(L?'Aucun cristal pour l’instant. Ouvre le cadenas pour en ajouter.':'Ta collection commence ici : ajoute ton premier cristal.')+'</p>';
-      return h+'<div class="c2g c2pill" onclick="cry2Go(3)">'+CLU+'<span>Associations des cristals</span></div>'+foot()+'</div>';
+      return h+'<div class="c2g c2pill" onclick="cry2Go(3)">'+CLU+'<span>Associations des cristals</span></div><div class="c2g c2pill" onclick="cry2Go(6)">'+LOT+'<span>Les 12 grandes familles de bienfaits</span></div>'+foot()+'</div>';
     }
     function pgAssoc(){
       var L=lk(),g=G()||[],cs=C(),h='<div class="cr2">'+hdr('cry2Go(1)','← Cristals','Associations','Un besoin • des pierres • une intention')+SRCH;
@@ -101,6 +101,13 @@
     }
     window.c2Big=function(b){var h=b.parentNode,t=h.nextElementSibling;t.classList.add('c2big');h.classList.add('c2on');if(window.cryGrow)window.cryGrow(t)};
     window.c2Sm=function(b){var t=b.previousElementSibling,h=t.previousElementSibling;t.classList.remove('c2big');h.classList.remove('c2on');t.style.height='';if(window.cryGrow)window.cryGrow(t);h.scrollIntoView({behavior:'smooth',block:'start'})};
+    var FAM=[["Protection énergétique", ["Éloigner symboliquement les énergies négatives", "Se sentir en sécurité", "Favoriser l’ancrage", "Se protéger des influences extérieures", "Renforcer ses limites personnelles"], ["Tourmaline noire", "Obsidienne", "Shungite", "Œil de tigre", "Œil de faucon"]], ["Abondance et prospérité", ["Attirer les opportunités", "Développer une mentalité d’abondance", "Encourager la réussite", "Favoriser l’ambition", "Cultiver la gratitude"], ["Citrine", "Pyrite", "Aventurine verte", "Jade", "Œil de tigre"]], ["Intuition et spiritualité", ["Développer son intuition", "Approfondir sa méditation", "Favoriser l’introspection", "Se connecter à son monde intérieur", "Explorer sa spiritualité"], ["Améthyste", "Labradorite", "Pierre de lune", "Apatite bleue", "Lapis-lazuli"]], ["Amour et douceur", ["Amour de soi", "Compassion", "Pardon", "Tendresse", "Relations harmonieuses", "Ouverture du cœur"], ["Quartz rose", "Rhodonite", "Kunzite", "Opale rose"]], ["Énergie et vitalité", ["Motivation", "Courage", "Enthousiasme", "Créativité", "Dynamisme", "Volonté d’agir"], ["Cornaline", "Jaspe rouge", "Pierre de soleil", "Grenat"]], ["Communication et expression", ["S’exprimer librement", "Communiquer avec douceur", "Développer son authenticité", "Oser dire sa vérité", "Favoriser l’écoute"], ["Aigue-marine", "Amazonite", "Agate bleue", "Calcédoine bleue"]], ["Sérénité et paix intérieure", ["Calme intérieur", "Lâcher-prise", "Patience", "Acceptation", "Réduction symbolique du stress", "Équilibre émotionnel"], ["Améthyste", "Lépidolite", "Howlite", "Angélite"]], ["Transformation et renouveau", ["Accueillir les changements", "Se libérer des anciens schémas", "Commencer un nouveau cycle", "Développer sa résilience", "Favoriser l’évolution personnelle"], ["Malachite", "Labradorite", "Chrysocolle", "Fluorite"]], ["Clarté mentale et concentration", ["Clarifier ses pensées", "Prendre des décisions", "Développer sa concentration", "Organiser ses idées", "Favoriser l’apprentissage"], ["Cristal de roche", "Fluorite", "Sodalite", "Apatite bleue"]], ["Ancrage et connexion à la Terre", ["Se sentir enracinée", "Cultiver la stabilité", "Vivre davantage dans le moment présent", "Renforcer son sentiment de sécurité", "Se connecter à la nature"], ["Septaria", "Jaspe paysage", "Agate mousse", "Quartz fumé"]], ["Confiance et pouvoir personnel", ["Estime de soi", "Détermination", "Courage", "Autonomie", "Affirmation de soi", "Dépasser ses peurs"], ["Œil de tigre", "Onyx noir", "Grenat", "Citrine"]], ["Féminin sacré et cycles", ["Connexion à son intuition", "Accueil de ses émotions", "Douceur envers soi-même", "Créativité", "Acceptation des transformations de la vie"], ["Pierre de lune", "Opale", "Labradorite", "Pierre de soleil"]]];
+    function fchip(n,cs){var k=-1;cs.forEach(function(c,i){if(k<0&&N(c.n)===N(n))k=i});var c=k>=0?cs[k]:null;return '<span class="c2sh"'+(k>=0?' onclick="cryDet('+k+')"':'')+'>'+(c&&c.i?'<img class="c2m" src="'+E(c.i)+'" alt="">':'<i class="c2m" style="background:linear-gradient(145deg,'+col(n)+')"></i>')+E(n)+'</span>'}
+    function pgFam(){
+      var cs=C(),h='<div class="cr2">'+top('cry2Go(1)','← Cristals')+'<h1 class="c2h c2h2">Les 12 grandes familles de bienfaits</h1><div class="c2r"><i></i>'+LOT+'<i></i></div><div class="c2s">Des pierres pour chaque besoin</div>';
+      FAM.forEach(function(f,i){h+='<div class="c2g c2fam"><div class="c2fh"><span class="c2nb">'+(i+1)+'</span><h3>'+E(f[0])+'</h3></div><ul>'+f[1].map(function(x){return '<li>'+E(x)+'</li>'}).join('')+'</ul><div class="c2fl">Pierres</div><div class="c2sc">'+f[2].map(function(n){return fchip(n,cs)}).join('')+'</div></div>'});
+      return h+'<p class="c2e">Informations traditionnelles, non médicales. Touche une pierre de ta collection pour ouvrir sa fiche.</p></div>';
+    }
     var _dt=window.cryDet,_bk=window.cryBack,_ad=window.cryAdd;
     window.cryOpen=function(){V=1;render();window.scrollTo(0,0)};
     window.cryList=function(){V=1;_bk()};
@@ -124,7 +131,7 @@
     var _v=visionPage;
     visionPage=function(){
       if(isPast())return _v.apply(this,arguments);
-      if(V===1)return pgList();if(V===3)return pgAssoc();if(V===4)return pgForm();if(V===5)return pgInt();
+      if(V===1)return pgList();if(V===3)return pgAssoc();if(V===4)return pgForm();if(V===5)return pgInt();if(V===6)return pgFam();
       return _v.apply(this,arguments);
     };
     var _r=render;
@@ -174,7 +181,11 @@
      +'.c2qs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.c2qs span{padding:4px 12px;border-radius:20px;font-size:14px;cursor:pointer;background:'+SH+',#fff9;border:1px solid rgba(175,165,160,.35);box-shadow:'+SB+'}'
      +'.cry .cyx{max-height:9.5em;overflow:auto}.cry .cyx.c2big{max-height:none;min-height:55vh;overflow:hidden}.cry .cyh{display:flex;align-items:center;justify-content:space-between}'
      +'.c2plus{flex:none;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid rgba(175,165,160,.5);background:'+SH+',#fff8;box-shadow:'+SB+';font:400 22px/1 Georgia,serif;color:#756d6a;cursor:pointer}.cyh.c2on .c2plus{display:none}'
-     +'.c2close{display:none;margin:12px auto 0;padding:10px 26px;border-radius:30px;border:1px solid rgba(175,165,160,.55);background:'+SH+',#fff8;box-shadow:'+SB+';font:500 17px Cormorant Garamond,Georgia,serif;color:#2a2323;cursor:pointer}.c2big+.c2close{display:block}';
+     +'.c2close{display:none;margin:12px auto 0;padding:10px 26px;border-radius:30px;border:1px solid rgba(175,165,160,.55);background:'+SH+',#fff8;box-shadow:'+SB+';font:500 17px Cormorant Garamond,Georgia,serif;color:#2a2323;cursor:pointer}.c2big+.c2close{display:block}'
+     +'.c2pill+.c2pill{margin-top:10px}.c2fam{padding:16px 16px 14px;border-radius:26px;margin-bottom:12px;cursor:default}.c2fh{display:flex;align-items:center;gap:12px}.c2fam h3{margin:0;font-size:23px;line-height:1.1;font-weight:600}'
+     +'.c2nb{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 19px Cormorant Garamond,Georgia,serif;background:'+SD+',linear-gradient(160deg,#4d4747,#1f1b1b);box-shadow:0 5px 10px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.35),inset 0 -6px 8px rgba(0,0,0,.4)}'
+     +'.c2fam ul{list-style:none;margin:10px 0 4px;padding:0}.c2fam li{position:relative;padding-left:20px;font-size:17px;line-height:1.35;color:#4d4543;margin:3px 0}.c2fam li:before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;transform:rotate(45deg);background:linear-gradient(135deg,#d9d4d0,#a39089);box-shadow:0 1px 2px rgba(0,0,0,.25)}'
+     +'.c2fl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#a39089;margin:10px 0 0;font-weight:600}';
     document.head.appendChild(st);
     try{render()}catch(e){}
   }catch(e){console.warn('app-crystals2.js ignoré :',e)}

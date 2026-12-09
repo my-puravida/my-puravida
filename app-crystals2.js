@@ -1,4 +1,4 @@
-/* v110 (base v105) : encadre "Les 12 grandes familles de bienfaits" ; "+" pour agrandir chaque encadre de la fiche (Fermer en bas) ; recherche (loupe) dans Associations, 11 associations de plus ; page "Cristals" (nouveau modele) : liste de cartes en ordre alphabetique, "Associations des cristals" (ajout / modification / suppression), "Mes intentions".
+/* v111 (base v105) : associations repliées (titre + « + ») ; encadre "Les 12 grandes familles de bienfaits" ; "+" pour agrandir chaque encadre de la fiche (Fermer en bas) ; recherche (loupe) dans Associations, 11 associations de plus ; page "Cristals" (nouveau modele) : liste de cartes en ordre alphabetique, "Associations des cristals" (ajout / modification / suppression), "Mes intentions".
    Charge apres app-crystals.js : la fiche d'un cristal (photo, nom, mots, description, bienfaits, purification, intentions) reste celle de app-crystals.js.
    Donnees des cristaux : cle 'ag-crystals' (lue seulement ici, jamais ecrite). Associations : cle 'ag-cr-assoc' ([{id,n,s:[noms],d,i,p}]).
    Cadenas du Dream board ferme : tout se lit, rien ne se modifie. Tout est dans un try/catch. */
@@ -46,8 +46,9 @@
     function pgAssoc(){
       var L=lk(),g=G()||[],cs=C(),h='<div class="cr2">'+hdr('cry2Go(1)','← Cristals','Associations','Un besoin • des pierres • une intention')+SRCH;
       g.forEach(function(a,i){
-        h+='<div class="c2g c2a" data-q="'+qtxt(a,cs)+'"'+(L?'':' onclick="cryAF('+i+')"')+'><div class="c2ah"><h3>'+E(a.n)+'</h3>'+(L?'':'<span class="c2ed">✎</span>')+'</div><div class="c2sc">'+(a.s||[]).map(function(n){return chip(n,cs)}).join('')+'</div>'
-          +(a.d?'<p>'+E(a.d)+'</p>':'')+(a.i?'<div class="c2q"><span>“</span>'+E(a.i)+'</div>':'')+(a.p?'<div class="c2pf"><b>Purifier</b>'+E(a.p)+'</div>':'')+'</div>';
+        h+='<div class="c2g c2a" data-q="'+qtxt(a,cs)+'"><div class="c2ah" onclick="cryAT(this)"><h3>'+E(a.n)+'</h3><span class="c2ed c2tg">+</span></div><div class="c2ab"><div class="c2sc">'+(a.s||[]).map(function(n){return chip(n,cs)}).join('')+'</div>'
+          +(a.d?'<p>'+E(a.d)+'</p>':'')+(a.i?'<div class="c2q"><span>“</span>'+E(a.i)+'</div>':'')+(a.p?'<div class="c2pf"><b>Purifier</b>'+E(a.p)+'</div>':'')
+          +(L?'':'<div class="c2mw"><button class="c2g c2mod" onclick="cryAF('+i+')">Modifier</button></div>')+'</div></div>';
       });
       h+='<p class="c2e" id="c2none" style="display:none">Aucune association trouvée. Tu peux en créer une avec le bouton du bas.</p>';
       if(!g.length)h+='<p class="c2e">'+(L?'Aucune association pour l’instant.':'Crée ta première association.')+'</p>';
@@ -108,6 +109,7 @@
       FAM.forEach(function(f,i){h+='<div class="c2g c2fam"><div class="c2fh"><span class="c2nb">'+(i+1)+'</span><h3>'+E(f[0])+'</h3></div><ul>'+f[1].map(function(x){return '<li>'+E(x)+'</li>'}).join('')+'</ul><div class="c2fl">Pierres</div><div class="c2sc">'+f[2].map(function(n){return fchip(n,cs)}).join('')+'</div></div>'});
       return h+'<p class="c2e">Informations traditionnelles, non médicales. Touche une pierre de ta collection pour ouvrir sa fiche.</p></div>';
     }
+    window.cryAT=function(el){var c=el.parentNode,o=c.classList.toggle('c2open');var t=el.querySelector('.c2tg');if(t)t.textContent=o?'−':'+'};
     var _dt=window.cryDet,_bk=window.cryBack,_ad=window.cryAdd;
     window.cryOpen=function(){V=1;render();window.scrollTo(0,0)};
     window.cryList=function(){V=1;_bk()};
@@ -185,7 +187,8 @@
      +'.c2pill+.c2pill{margin-top:10px}.c2fam{padding:16px 16px 14px;border-radius:26px;margin-bottom:12px;cursor:default}.c2fh{display:flex;align-items:center;gap:12px}.c2fam h3{margin:0;font-size:23px;line-height:1.1;font-weight:600}'
      +'.c2nb{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 19px Cormorant Garamond,Georgia,serif;background:'+SD+',linear-gradient(160deg,#4d4747,#1f1b1b);box-shadow:0 5px 10px rgba(0,0,0,.3),inset 0 2px 2px rgba(255,255,255,.35),inset 0 -6px 8px rgba(0,0,0,.4)}'
      +'.c2fam ul{list-style:none;margin:10px 0 4px;padding:0}.c2fam li{position:relative;padding-left:20px;font-size:17px;line-height:1.35;color:#4d4543;margin:3px 0}.c2fam li:before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;transform:rotate(45deg);background:linear-gradient(135deg,#d9d4d0,#a39089);box-shadow:0 1px 2px rgba(0,0,0,.25)}'
-     +'.c2fl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#a39089;margin:10px 0 0;font-weight:600}';
+     +'.c2fl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#a39089;margin:10px 0 0;font-weight:600}'
+     +'.c2a{padding:12px 16px;margin-bottom:10px}.c2a.c2open{padding-bottom:14px}.c2ah h3{font-size:22px}.c2ab{display:none}.c2open .c2ab{display:block}.c2tg{width:32px;height:32px;font:400 22px/1 Georgia,serif;padding-bottom:2px;box-sizing:border-box}.c2mw{margin-top:12px;text-align:center}.c2mod{padding:9px 24px;border-radius:30px;font-size:16px}';
     document.head.appendChild(st);
     try{render()}catch(e){}
   }catch(e){console.warn('app-crystals2.js ignoré :',e)}

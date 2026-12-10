@@ -93,7 +93,7 @@ For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.cs
 | **Photos: adding, deleting, storage, counter** (day page and Dream board) | **`app-photos.js`** | `app-day2.js` / `app-extras.js` (photo viewer) |
 | Search | `app-core2.js` | `app-day.js` (universal search), `app-cal2.js` (Border run filter) |
 | + button and its vertical icon bar | `app-vault.js` (v35 block) | `app-day.js` (old menu, no longer shown), `style-late.css` |
-| Weather of the day (icons, sheet) | `app-day.js` | `app-icons.js`, `app-vault.js` (home card), `app-day3.js` (day page card) |
+| Weather of the day (icons, sheet) | `app-day.js` | `app-icons.js`, `app-vault.js` (home card), `app-day3.js` (day page card). Icon pictures only: replace `img-wx0` to `img-wx6.webp`, no code needed |
 | Activity icons / exercises | `app-core2.js`, `app-icons.js` | `app-week-home.js` (walking), `app-day2.js` (30 min), `app-vault.js` (Aqua, Etirement), `app-extras.js` (fireworks) |
 | Chores | `app-core2.js` | - |
 | Themes / colors | `app-core1.js` | `style.css` |
@@ -117,7 +117,7 @@ For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.cs
 | `img-dream-banner.webp` | Banner of the Dream board tab ("Dream board", transparent background, 1200 px wide, white inside like the Photos banner) |
 | `img-day-default.webp` | Default picture of the day page Polaroid when the day has no photo (yoga woman logo, white background like the Polaroid, about 600 px) |
 | `img-cover.webp`, `img-code.webp` | Cover page and code page |
-| `img-wx0` to `img-wx6.webp` | Weather icons (0 sun, 1 sun and cloud, 2 cloud, 3 sun and rain, 4 rain, 5 storm, 6 moon). Not used in the time statistics (colored circles and burnt-orange star, see `app-cal2.js`) |
+| `img-wx0` to `img-wx6.webp` | Weather icons, rose gold and pearl medallions (round, transparent corners, 320 px, since v112). 0 sun, 1 sun and cloud, 2 cloud alone (made from the rain cloud without drops), 3 rain with grey-blue cloud (was "sun and rain" before v112, no matching drawing), 4 rain with white cloud, 5 storm, 6 moon. Not used in the time statistics (colored circles and burnt-orange star, see `app-cal2.js`) |
 | `img-act-fx / yx / px / tp / aq / wx / mx / et / sx.webp` | Activity icons (workout, yoga, plank, trampoline, aqua, walk, meditation, stretching, Spanish). `img-act-tm.webp` is the 30 min icon |
 | `img-mood-<code>.webp` (13 files) | Mood faces: ra Rayonnante, he Heureuse, ca Calme, fa Fatiguée, an Anxieuse, sp Spirituelle, mo Motivée, pe Pensive, no Nostalgique, ex Excitée, tr Triste, im Impatiente, re Reconnaissante |
 | `img-plage.webp`, `img-singe.webp` | Beach and monkeys icons (home card and day page card) |
@@ -167,3 +167,5 @@ To change an image: same format, same file name, upload to replace it, then rais
 - Step 30: v90. Day page lock moved to the **same line as "Retour"**, on the right (flex row `.dlkrow`). When locked, "Retour", the day arrows, the swipe between days and the photo carousel still work; everything else is blocked. `app-day4.js` and `sw.js` at v90.
 - Step 31: v91. Day page lock: now fully at the right end of the "Retour" line (row `.dlkrow` forced to full width, lock `margin-left:auto`) and in **charcoal** (open: charcoal outline and icon on white; locked: charcoal gradient with white icon). `app-day4.js` and `sw.js` at v91.
 - Step 32: v92. Same charcoal lock on the **Dream board** and **My life** pages (`app-day4.js`, last block, key `ag-plk`). Files seen this step: `app-photos-tab.js`, `app-mylife.js`, `app-dream.js` (Dream board page `.dbd`, 2027 only) and `style-late.css`, none changed. `sw.js` at v92.
+- Steps v93 to v111 were not logged in this file (see the separate AGENDA-MAP-ajouts files). `sw.js` also lists `app-crystals0.js`, `app-crystals.js`, `app-crystals2.js`, `app-act60.js`, `app-home2.js`, `app-memlock.js`, `img-act-60.webp` and `img-crystal-medal.webp`.
+- Step 33: v112. Weather icons `img-wx0` to `img-wx6.webp` replaced by the new rose gold and pearl medallion set (round, 320 px). `img-wx2` (cloud alone) was made from the rain cloud with the drops removed; `img-wx3` is now rain with a grey-blue cloud (no "sun and rain" drawing in the new set). Images and `sw.js` only, no code change.

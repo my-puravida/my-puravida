@@ -115,38 +115,39 @@
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 })();
 
-/* ---------- v77 + v88 : statistiques du temps en ronds de couleur, Etoile = etoile orange brûlé (les icones meteo ne changent pas ailleurs) ---------- */
+/* ---------- v77 + v114 : statistiques du temps en ronds de couleur (palette pastel), Etoile = rond indigo avec etoile claire (les icones meteo ne changent pas ailleurs) ---------- */
 (function(){
-  var STAR='#cc5500';
-  var WXD=['#e2b22a','#f3dd8b','#d9d8da','#d8d2bd','#a6a5aa','#4b4a4f',STAR];
-  /* barres de l'annee et legende : memes couleurs (Etoile en orange brûlé) */
+  var STAR='#1f2a5c',STARL='#f5e6a8';
+  /* 0 Ensoleille, 1 Peu nuageux, 2 Nuageux, 3 Soleil et pluie, 4 Pluie, 5 Orage, 6 Etoile */
+  var WXD=['#e2b22a','#f3dd8b','#cfcfd6','#9ad4c0','#7fb2e5','#4b4a4f',STAR];
+  /* barres de l'annee et legende : memes couleurs */
   WXD.forEach(function(c,i){WXC[i]=c});
   var PTS='12,1.8 14.9,8.6 22.3,9.2 16.7,14 18.4,21.2 12,17.4 5.6,21.2 7.3,14 1.7,9.2 9.1,8.6';
-  var STARSVG='<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="wxsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8782a"/><stop offset="1" stop-color="'+STAR+'"/></linearGradient></defs><polygon points="'+PTS+'" fill="url(#wxsg)" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/></svg>';
+  var STARSVG='<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><polygon points="'+PTS+'" fill="'+STARL+'" stroke="'+STARL+'" stroke-width=".6" stroke-linejoin="round"/></svg>';
   var _st=wxStatsHTML;
   wxStatsHTML=function(y){
     var o=wxTile;
     wxTile=function(v){
       if(v<0)return '<span class="wxs e"></span>';
-      if(v===6)return '<span class="wxs wxd wxst" title="'+WXL[v]+'">'+STARSVG+'</span>';
+      if(v===6)return '<span class="wxs wxd wxst" style="--c:'+STAR+'" title="'+WXL[v]+'">'+STARSVG+'</span>';
       return '<span class="wxs wxd" style="--c:'+WXD[v]+'" title="'+WXL[v]+'"></span>';
     };
     try{return _st(y)}finally{wxTile=o}
   };
-  /* legende : la 7e pastille (Etoile) devient une etoile orange brûlé */
+  /* legende : la 7e pastille (Etoile) devient un rond indigo avec une etoile claire */
   function fixLeg(){
     var l=document.querySelectorAll('#ovl .wxlg i');
     for(var i=6;i<l.length;i+=7){if(!l[i].classList.contains('wxstl'))l[i].classList.add('wxstl')}
   }
   try{new MutationObserver(fixLeg).observe(document.body,{childList:true,subtree:true})}catch(e){}
-  var LGURL="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><polygon points='"+PTS+"' fill='%23cc5500'/></svg>\")";
+  var LGURL="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='12' fill='%231f2a5c'/><polygon points='"+PTS+"' transform='translate(12 12) scale(.72) translate(-12 -12)' fill='%23f5e6a8'/></svg>\")";
   var css='.wxs.wxd{border:0;background:radial-gradient(ellipse 70% 36% at 50% 13%,rgba(255,255,255,.9),rgba(255,255,255,0)),radial-gradient(circle at 30% 22%,rgba(255,255,255,.95) 0 1.5px,rgba(255,255,255,0) 7px),linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 52%),var(--c);box-shadow:inset 0 -4px 6px -3px rgba(57,57,59,.3),inset 0 0 0 1px rgba(255,255,255,.55),0 3px 5px -2px rgba(57,57,59,.4)}'
-   +'.wxs.wxd.wxst{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible;filter:drop-shadow(0 2px 2px rgba(204,85,0,.35))}'
-   +'.wxs.wxd.wxst svg{display:block;width:100%;height:100%}'
+   +'.wxs.wxd.wxst{display:flex;align-items:center;justify-content:center}'
+   +'.wxs.wxd.wxst svg{display:block;width:64%;height:64%}'
    +'#ovl .wxcd .wxs{width:21px;height:21px}'
    +'#ovl .wxr .wxs{width:24px;height:24px}'
    +'#ovl .wxlg i{width:12px;height:12px;box-shadow:inset 0 -2px 3px rgba(57,57,59,.3),inset 0 0 0 1px rgba(255,255,255,.55)}'
-   +'#ovl .wxlg i.wxstl{width:16px;height:16px;border-radius:0!important;box-shadow:none!important;background:'+LGURL+' center/contain no-repeat!important}'
+   +'#ovl .wxlg i.wxstl{width:14px;height:14px;border-radius:50%!important;box-shadow:0 1px 2px rgba(57,57,59,.35)!important;background:'+LGURL+' center/contain no-repeat!important}'
    +'#ovl .wxbh .col i{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}';
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 })();

@@ -24,6 +24,9 @@
     return '<div class="dwi" role="button" aria-label="'+aria+'" onclick="'+onclick+'">'+inner+'<small>'+label+'</small></div>';
   }
 
+  /* v113 : notes des trois cartes (Entrainement, Espagnol, Meditation), gardees avec les donnees du jour (dday.ne, dday.ns, dday.nm) */
+  window.obnSet=function(k,v){try{dday[k]=v;dsave()}catch(e){}};
+
   var _prev=dayPage;
   dayPage=function(){
     var h=_prev();
@@ -62,11 +65,19 @@
       var card='<section class="dwc"><p class="dwl">Le temps</p><div class="dwg">'+row1+'</div>'
         +'<div class="dwg dwg2">'+plage+sing+'<span></span>'+hum+'</div></section>';
 
-      /* 4. objectifs : leur propre encadre */
-      var A=acts(y,m,d);
-      var obj='<section class="dwc dwo"><p class="dwl">Objectifs</p>'
-        +(A.length?'<div class="dsm-r">'+A.map(function(a){return '<span class="dsm-a" title="'+a[2]+'">'+actIcon(a)+'</span>'}).join('')+'</div>':'<span class="ds-none">Rien de coch\u00e9</span>')
-        +'</section>';
+      /* 4. trois cartes : Entrainement, Espagnol, Meditation.
+            Toutes les icones de la categorie sont montrees : pales si non cochees, allumees (contour rose) si cochees. Zone de notes dessous. */
+      var A=acts(y,m,d),on={};
+      A.forEach(function(a){on[a[0]]=1});
+      function cardAct(title,key,list){
+        return '<section class="dwc dwo"><p class="dwl">'+title+'</p>'
+          +'<div class="dsm-r">'+list.map(function(a){return '<span class="dsm-a'+(on[a[0]]?' on':' off')+'" title="'+a[2]+'">'+actIcon(a)+'</span>'}).join('')+'</div>'
+          +'<textarea class="ag dwn" placeholder="Notes\u2026" oninput="obnSet(\''+key+'\',this.value);growAll()">'+esc(dday[key]||'')+'</textarea></section>';
+      }
+      var trn=ACTH.filter(function(a){return a[0]!=='mx'&&a[0]!=='sx'});
+      var esp=ACTH.filter(function(a){return a[0]==='sx'});
+      var med=ACTH.filter(function(a){return a[0]==='mx'});
+      var obj=cardAct('Entra\u00eenement','ne',trn)+cardAct('Espagnol','ns',esp)+cardAct('M\u00e9ditation','nm',med);
 
       return head+'<div class="mag">'+ban+pol+card+obj+rest;
     }catch(e){return h}
@@ -119,11 +130,15 @@
    +'.dwb img,.dwb svg{display:block;width:100%;height:100%;object-fit:cover}'
    +'.dwb.off img{filter:saturate(.25);opacity:.55}'
    +'.dwb.e{border:1.5px dashed #d9b0b6;background:rgba(255,255,255,.4);box-shadow:none;color:#c48f97;font-size:20px;line-height:1}'
-   +'.dwo{display:flex;align-items:center;gap:12px;padding:8px 14px}.dwo .dwl{margin:0}'
+   /* v113 : cartes Entrainement / Espagnol / Meditation : titre + icones, puis notes */
+   +'.dwo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 14px 10px}.dwo .dwl{margin:0}'
    +'.dwo .dsm-r{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}'
-   +'.dwo .dsm-a{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;overflow:hidden}'
+   +'.dwo .dsm-a{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;overflow:hidden;transition:opacity .2s}'
    +'.dwo .dsm-a img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%}'
-   +'.dwo .ds-none{display:block;font-style:italic;font-size:13px;color:#a8707c;padding:0}';
+   +'.dwo .dsm-a.off{opacity:.38;filter:grayscale(.85)}'
+   +'.dwo .dsm-a.on{box-shadow:0 0 0 2px #895a64,0 4px 8px -4px rgba(137,90,100,.5)}'
+   +'.dwn{display:block;flex:0 0 100%;width:100%;box-sizing:border-box;min-height:56px;margin:2px 0 0;border:0;border-radius:12px;background:repeating-linear-gradient(#faf7f7,#faf7f7 25px,#f3e7e7 25px,#f3e7e7 26px);padding:0 10px;font:italic 15px/26px "Lora",Georgia,serif;color:#39393b!important;-webkit-text-fill-color:#39393b;caret-color:#ac727e;resize:none;outline:none;overflow:hidden}'
+   +'.dwn::placeholder{color:#b8a0a4;-webkit-text-fill-color:#b8a0a4}';
   document.head.appendChild(st);
 })();
 

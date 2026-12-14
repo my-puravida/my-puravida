@@ -1,4 +1,4 @@
-/* v103 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
+/* v106 : cristaux. Medaillon sur le Dream board -> page "Mes cristaux" (photo, nom, mots, description, bienfaits, purification, intentions).
    Donnees : cle 'ag-crystals' ({c:[{id,n,t,d,b,p,x,a,i}]}), photo = reference idb:<id> (IndexedDB 'agenda-photos'), incluse dans la sauvegarde (apercu des photos).
    Cadenas du Dream board ferme : la page se lit mais ne se modifie plus. Charge apres app-dream.js. Tout est dans un try/catch. */
 (function(){
@@ -85,6 +85,7 @@
       ["agate noire|onyx|onyx noir","Protection, Force, Ancrage","Agate noire opaque, lisse et brillante une fois polie (souvent vendue sous le nom d’onyx).","Associée à la protection, à la force intérieure et à l’ancrage.","Eau claire ou fumée de sauge.","Je suis forte et protégée.","Obsidienne, Tourmaline noire, Hématite"],
       ["celestine|celestite","Sérénité, Douceur, Communication","Cristal bleu pâle, doux et translucide, souvent en amas. Pierre de la sérénité et du ciel.","Associée à la paix intérieure, à la douceur et à une communication apaisée.","Pas d’eau (cristal fragile). Fumée de sauge ou lumière de la lune. Éviter le soleil, qui peut la décolorer.","Je respire la paix. Je m’exprime avec douceur.","Sélénite, Quartz clair, Pierre de lune"],
       ["flower agate|agate fleur|agate fleurie|agate flower","Renouveau, Joie, Douceur","Agate translucide aux inclusions blanches ou crème qui évoquent des fleurs en éclosion. Souvent originaire de Madagascar.","Associée au renouveau, à la joie de vivre, à la patience et à la douceur envers soi.","Eau claire, fumée de sauge ou lumière de la lune.","Je fleuris à mon rythme.","Quartz rose, Agate mousse, Aventurine verte"],
+      ["agate rubanee|banded agate|agate botswana|botswana agate","Équilibre, Stabilité, Harmonie","Agate aux fines bandes concentriques brunes, ocre et mauves, parfois avec des « yeux ». Pierre polie et brillante.","Associée à l’équilibre, à la stabilité émotionnelle, à l’harmonie et au sentiment de sécurité.","Eau claire, fumée de sauge ou lumière de la lune. Éviter le soleil prolongé.","Je suis stable et en équilibre.","Septaria, Œil de faucon, Citrine, Agate mousse"],
       ["quartz fume","Ancrage, Lâcher-prise, Protection","Quartz brun à gris, translucide.","Associée à l’ancrage et au lâcher-prise face au stress.","Eau claire ou fumée de sauge.","Je laisse partir ce qui me pèse.","Obsidienne, Tourmaline noire, Quartz clair"]
     ];
     function N(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()}
@@ -116,6 +117,12 @@
     try{if(!localStorage.getItem('ag-cr-fa')){
       if(!CR.c.some(function(c){return N(c.n)==='flower agate'})){var e=findKB('Flower agate');CR.c.push({id:nid(),n:'Flower agate',t:e[1],d:e[2],b:e[3],p:e[4],x:e[5],a:e[6],i:''});save()}
       localStorage.setItem('ag-cr-fa','1')}}catch(e){}
+    try{if(!localStorage.getItem('ag-cr-ar')){
+      if(!CR.c.some(function(c){return N(c.n)==='agate rubanee'})){var e=findKB('Agate rubanée');CR.c.push({id:nid(),n:'Agate rubanée',t:e[1],d:e[2],b:e[3],p:e[4],x:e[5],a:e[6],i:''});save()}
+      localStorage.setItem('ag-cr-ar','1')}}catch(e){}
+    try{if(!localStorage.getItem('ag-cr-ar2')){
+      CR.c.forEach(function(c){if(N(c.n)==='agate rubanee'&&c.a==='Agate mousse, Agate noire, Quartz fumé'){c.a='Septaria, Œil de faucon, Citrine, Agate mousse'}});
+      save();localStorage.setItem('ag-cr-ar2','1')}}catch(e){}
     window.cryLock=function(){var o={};try{o=JSON.parse(localStorage.getItem('ag-plk'))||{}}catch(e){}if(o.dream)delete o.dream;else o.dream=1;try{localStorage.setItem('ag-plk',JSON.stringify(o))}catch(e){}render()};
     window.cryOpen=function(){CV=1;render();window.scrollTo(0,0)};
     window.cryBack=function(){if(CV===2)window.cryAuto();CV=0;render();window.scrollTo(0,0)};

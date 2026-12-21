@@ -12,6 +12,8 @@ Attach this file to every modification request. Claude tells me which files to s
 5. Show a preview first when possible, so I can ask for changes before uploading to GitHub.
 6. Keep changes small and in the right file. Do not re-embed images as base64 inside the code.
 7. **The last definition wins.** Before editing a function, check the later files in the load order (especially `app-vault.js`, `app-photos.js`, `app-photos-tab.js`, `app-day3.js`, `app-cover.js`, `app-mylife.js`, `app-day4.js`, `app-week2.js` and `app-cal2.js`) for a redefinition of the same function. A change that "has no effect" almost always means a later file overrides it.
+8. **Start from the current files on GitHub**, never from an older copy. Add new lines without removing existing ones, and never lower `VERSION`.
+9. **Keep one single map (this file).** Update it directly; do not create `AGENDA-MAP-ajouts` files.
 
 ## Files
 
@@ -27,7 +29,7 @@ Attach this file to every modification request. Claude tells me which files to s
 
 ## JavaScript: loaded in this order (as in `index.html`; later files can override functions of earlier ones)
 
-Orders 14 to 18 follow the order of the `SHELL` list in `sw.js`; confirm with `index.html` if an override seems wrong.
+The order below is the order of the `<script>` tags in `index.html`.
 
 | Order | File | Contents |
 |---|---|---|
@@ -46,16 +48,24 @@ Orders 14 to 18 follow the order of the `SHELL` list in `sw.js`; confirm with `i
 | 13 | `app-mylife.js` | (1) shows the tab `Photos` as **"My life"** (display only: the internal name stays `Photos`); (2) **Dream board and Memories: "Organiser" button + ‹ › arrows to move photos** (wraps `visionPage`, moves `VB.p`, saves with `vbS()`); (3) **day page: default image `img-day-default.webp` inside the Polaroid when the day has no photo**. Own `<style>` injected from the file. Everything is inside a `try/catch` |
 | 14 | `app-day4.js` | **v72**: day page Polaroid: default image `img-day-default.webp`, date in large italic and weekday in small caps (wraps `dayPage`, finds the `dpm dpm0` block of `app-day3.js`). **v79**: home page "Cette semaine" strip: the dot under each day takes a shade of dusty pink according to the number of exercises ticked (classes `e1` to `e5`, colors in `style-late.css`; no dot when none; Méditation and Espagnol not counted). Wraps `homePage`. **v89 to v91**: **day page lock (cadenas)**, last block of the file: wraps `dayPage` again, puts a lock button (`.dlk`, `dayLock()`) on the same line as the "Retour" button (finds the first button/link whose text contains "retour", wraps it with the lock in a flex row `.dlkrow`; if not found, the lock goes in the corner of the banner `.dbn`). State per day in localStorage key `ag-dlock` (`{"y-m-d":1}`, month 0-based like `dy`). When locked, the page contains `<i class="dlkm">` and CSS `#view:has(.dlkm) *{pointer-events:none}` blocks everything except the Retour row and lock, the day arrows (`.dpn`) and the photo carousel (`.dcs`); camera and delete-photo buttons are hidden. Swipe between days still works. **v92**: same charcoal lock on **Dream board** and **My life** (last block of the file, `pageLock()`, key `ag-plk` = `{"mylife":1,"dream":1}`, one lock per tab): a row `.plkrow` is inserted at the top of `.ptp` (My life) or `.dbd` (Dream board) by a MutationObserver on `#view`; pages recognised by the `#view` class (`ptv` = My life, `dmv` + `.dbd` = Dream board). When locked: `#view:has(.plkm)` blocks everything except lock, albums opening, back to albums, viewing photos and the Bucket list button; add/delete/organise/captions/intentions/words hidden or blocked; `html.plkon` hides the Supprimer button of the photo viewer |
 | 15 | `app-week2.js` | **Week page (v74)**: Objectifs card in charcoal (class `wk2`), day banners in glass, one empty line at a time (Enter adds a line, 5 max), week overview strip without dots (`wkOverview`), done tasks paler without strike-through. Own `<style>` |
-| 16 | `app-cal2.js` | **Calendar and month page (v75 to v77, v88)**: glass pastel pills for important dates (`PLC`, `plHtml`), black half-moon on full-moon days, "Border run" date type, legend (`legend`), search filter, month page: Objectifs du mois and Dates importantes as charcoal cards. **v76**: Repas de la semaine and statistics (bigger activity icons, cyan beach bars). **v77**: **time statistics drawn as colored circles** (`WXD`, wraps `wxStatsHTML`/`wxTile`, overrides `WXC`); **v88/v90**: "Étoilé" is a **burnt-orange star `#cc5500`** (first fuchsia `#d6168f`, changed at v89) instead of the navy circle: star SVG in `wxTile` for value 6 (calendar of the month, table), year bars via `WXC[6]`, legend star = 7th `.wxlg i` marked `.wxstl` by a MutationObserver (CSS data-URI star) |
-| 17 | `app-bucket.js` | Not sent yet (listed in `sw.js`). Probably bucket list. Ask for it before touching the bucket list |
-| 18 | `app-dream.js` | Not sent yet (listed in `sw.js`). Probably Dream board. Ask for it before touching the Dream board |
+| 16 | `app-cal2.js` | **Calendar and month page (v75 to v77, v88)**: glass pastel pills for important dates (`PLC`, `plHtml`), black half-moon on full-moon days, "Border run" date type, legend (`legend`), search filter, month page: Objectifs du mois and Dates importantes as charcoal cards. **v76**: Repas de la semaine and statistics (bigger activity icons, cyan beach bars). **v77**: **time statistics drawn as colored circles** (`WXD`, wraps `wxStatsHTML`/`wxTile`, overrides `WXC`); **v114**: pastel palette for circles, year bars and legend (sunny `#e2b22a`, few clouds `#f3dd8b`, cloudy `#cfcfd6`, sun and rain `#9ad4c0`, rain `#7fb2e5`, storm `#4b4a4f`); "Étoilé" is an indigo disc `#1f2a5c` with a light star `#f5e6a8` |
+| 17 | `app-bucket.js` | Probably bucket list (not reviewed yet). Ask for it before touching the bucket list |
+| 18 | `app-dream.js` | Dream board page (`.dbd`, 2027 only) |
+| 19 | `app-crystals0.js` | **Completes the crystal collection**, once only (flag `ag-cr-v107`). Must load BEFORE `app-crystals.js`. Adds missing crystals without duplicating or replacing |
+| 20 | `app-crystals.js` | **Crystals**: medallion on the Dream board (`img-crystal-medal.webp`, `cryOpen()`), crystal sheet (photo, name, words, description, benefits, purification, intentions, associations; auto-fill by name, list `KB`). Data: key `ag-crystals` (`{c:[{id,n,t,d,b,p,x,a,i}]}`), photo `idb:<id>`, included in backup. Read-only when the Dream board lock is closed. Wraps `visionPage`, `render`, `swipeNav` |
+| 21 | `app-crystals2.js` | **Cristals page**, loaded after `app-crystals.js`: alphabetical cards, "Associations des cristals" (key `ag-cr-assoc`, add / edit / delete, search, folded with +), "Les 12 grandes familles de bienfaits" (`FAM`, `pgFam()`), "Mes intentions". Crystal sheet: + to enlarge each text box, "Fermer" below. Redefines `cryOpen`, `cryList`, `cryDet` |
+| 22 | `app-act60.js` | **60 min activity** (code `hr`, `img-act-60.webp`), after Spanish. Ticked `hr` gives the darkest dot (`e5`) in "Cette semaine" |
+| 23 | `app-home2.js` | Home page: full-moon badge removed, larger tide text |
+| 24 | `app-memlock.js` | Lock on the Memories page (key `ag-plk`, `memLock()`) |
+| 25 | `app-cover2.js` | Code page: filled dots in charcoal |
+| 26 | `app-act2.js` | **Pranayama** activity (code `pr`, `img-act-pr.webp`) and home activity icons on 3 rows (change the order in `ROWS`) |
 
 Notes:
 - The app was built in layers: many functions are defined several times and the **last definition wins**. When changing a behavior, check later files too.
 - `app-vault.js` ends with `render()`. `app-photos.js` loads after it and redefines the functions listed above. Anything about backup, restore or adding/deleting photos must be changed in `app-photos.js`, NOT in `app-core2.js` / `app-extras.js` (those edits would never show).
 - `style-late.css` loads after all the JS.
 - The day page top (`.mhero` of `app-icons.js`) is no longer used: `app-day3.js` replaced it (v47 `.mhero.nop` CSS no longer exists).
-- **Time statistics** (Statistiques -> Le temps) are built in `app-day.js` (`wxStatsHTML`) but **drawn by `app-cal2.js` (v77)**. The weather icons `img-wx0` to `img-wx6.webp` are still used on the home page, the day page and the weather sheet; only the statistics use the colored circles and the burnt-orange star.
+- **Time statistics** (Statistiques -> Le temps) are built in `app-day.js` (`wxStatsHTML`) but **drawn by `app-cal2.js` (v77)**. The weather icons `img-wx0` to `img-wx6.webp` are still used on the home page, the day page and the weather sheet; only the statistics use the colored circles and the indigo star disc.
 - **Day page lock**: the "Retour" button is found by its text, not by a class. If the Retour button is renamed, check `app-day4.js` (v89/v90 block).
 
 ## Screen -> files to ask for
@@ -65,7 +75,7 @@ For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.cs
 
 | Screen / feature | Start with | Layers (check if needed) |
 |---|---|---|
-| Home page | `app-core2.js` | `app-week-home.js` (magazine frame, calendar sheet, post-it), `app-extras.js` (week strip), `app-day.js`, `app-vault.js` (v35 block: weather, Plage and Singes in the card), `app-day4.js` (dots of "Cette semaine"), `style-late.css` (glass banner v78) |
+| Home page | `app-core2.js` | `app-week-home.js` (magazine frame, calendar sheet, post-it), `app-extras.js` (week strip), `app-day.js`, `app-vault.js` (v35 block: weather, Plage and Singes in the card), `app-day4.js` (dots of "Cette semaine"), `style-late.css` (glass banner v78), `app-home2.js` (tide, full moon), `app-act2.js` (activity rows) |
 | **Day page** (banner, Polaroid, weather card, Objectifs) | **`app-day3.js`**, `app-mylife.js`, `app-day4.js` (default image, date style, **lock**) | `app-day2.js`, `app-icons.js`, `app-day.js`, `app-week-home.js`, `app-core2.js` (base), `app-vault.js`, `app-photos.js` (photos). Many layers: the day page is rebuilt several times |
 | **Day page lock (cadenas)**, and lock of **Dream board / My life** | **`app-day4.js`** (last two blocks, v89 to v92) | `app-day3.js` (banner, Polaroid, arrows), `style-late.css` |
 | Week page | `app-week2.js` (v74 look), `app-core1.js`, `app-core2.js` | `app-extras.js` (goals post-it, fireworks) |
@@ -75,11 +85,11 @@ For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.cs
 | Annual calendar / years | `app-core1.js`, `app-core2.js` | `app-week-home.js` (artistic version), `app-cal2.js` (pills) |
 | **Dream board** (banner, 2026 / 2027 chips, polaroids, intentions, words) | **`app-photos-tab.js`** (v52 block at the end), **`app-mylife.js`** (Organiser, arrows), `app-dream.js` (not sent yet) | `app-core2.js` (`visionPage`, `bucketPage`), `app-day2.js` (year chips), `app-photos.js` (adding/deleting photos), `style-late.css` |
 | **Photos tab = "My life"** (albums, photo of the month) | **`app-photos-tab.js`**, `app-mylife.js` (tab label) | `style-late.css`, `img-photos-banner.webp` |
-| Memories / Souvenirs (past years) | `app-core2.js` | `app-week-home.js`, `app-day2.js` (button renamed Memories), `app-extras.js`, `app-photos.js` (adding/deleting photos), `app-mylife.js` (Organiser) |
-| **Cover page / 4-digit code** | **`app-cover.js`** | `img-cover.webp`, `img-code.webp` |
+| Memories / Souvenirs (past years) | `app-core2.js` | `app-week-home.js`, `app-day2.js` (button renamed Memories), `app-extras.js`, `app-photos.js` (adding/deleting photos), `app-mylife.js` (Organiser), `app-memlock.js` (lock) |
+| **Cover page / 4-digit code** | **`app-cover.js`** | `img-cover.webp`, `img-code.webp`, `app-cover2.js` (dot color) |
 | Bucket list | `app-core2.js`, `app-bucket.js` (not sent yet) | `app-photos-tab.js` (back button "← Dream board") |
 | Statistics (general, activities, outages) | `app-core1.js` | `app-day.js` (time statistics), `app-vault.js` (outages), `app-cal2.js` (v76: bigger activity icons, cyan beach bars) |
-| **Statistics -> Le temps** (calendar of the month, table, year bars, legend, burnt-orange star) | **`app-cal2.js`** (v77/v88 block, last in the file) | `app-day.js` (`wxStatsHTML`, `WXC`, `wxTile`), `style-late.css` |
+| **Statistics -> Le temps** (calendar of the month, table, year bars, legend, indigo star disc) | **`app-cal2.js`** (v77/v88 block, last in the file) | `app-day.js` (`wxStatsHTML`, `WXC`, `wxTile`), `style-late.css` |
 | Shopping list | `app-core1.js`, `app-core2.js` | - |
 | Meals / Repas de la semaine | `app-core1.js` | `app-day2.js`, `app-cal2.js` (v76 headings) |
 | Timer | `app-core1.js` | `app-day2.js` (30 min stopwatch icon) |
@@ -94,14 +104,14 @@ For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.cs
 | Search | `app-core2.js` | `app-day.js` (universal search), `app-cal2.js` (Border run filter) |
 | + button and its vertical icon bar | `app-vault.js` (v35 block) | `app-day.js` (old menu, no longer shown), `style-late.css` |
 | Weather of the day (icons, sheet) | `app-day.js` | `app-icons.js`, `app-vault.js` (home card), `app-day3.js` (day page card). Icon pictures only: replace `img-wx0` to `img-wx6.webp`, no code needed |
-| Activity icons / exercises | `app-core2.js`, `app-icons.js` | `app-week-home.js` (walking), `app-day2.js` (30 min), `app-vault.js` (Aqua, Etirement), `app-extras.js` (fireworks) |
+| Activity icons / exercises | `app-core2.js`, `app-icons.js` | `app-week-home.js` (walking), `app-day2.js` (30 min), `app-vault.js` (Aqua, Etirement), `app-extras.js` (fireworks), `app-act60.js` (60 min), `app-act2.js` (Pranayama, rows) |
 | Chores | `app-core2.js` | - |
 | Themes / colors | `app-core1.js` | `style.css` |
 | Moods / review | `app-vault.js` (v35 and v38/v39 blocks: `MOOD5`, mood images) | `app-extras.js`, `app-day2.js`, `app-icons.js` |
 | Electricity / water outages | `app-day2.js` | `app-vault.js` (in statistics) |
 | Photo viewer (zoom) | `app-day2.js` | `app-extras.js`, `app-photos.js` (loads the original image) |
 | Voice dictation | `app-icons.js` | `app-extras.js` (micro in notes) |
-| Crystals icon | `app-week-home.js` | - |
+| **Crystals** (Cristals page, associations, sheets) | **`app-crystals2.js`**, `app-crystals.js` (sheet, photos, data) | `app-crystals0.js` (initial collection), `app-dream.js`, `app-day4.js` (lock), `app-week-home.js` (old icon) |
 | Monkeys (Singes) on the home page card | `app-vault.js` (v35 block, `wxHero`, uses `img-singe.webp`) | `app-week-home.js` (`mkOn`, `mkTog`, old home version) |
 | Monkeys (Singes) on the day page and in statistics | `app-day3.js` (card), `app-week-home.js` (block "Singes : page du jour + statistiques") | `app-day2.js`, `app-vault.js` |
 | Secret vault (opens only by a long press, 0.8 s, on the big day number of the home page) | `app-vault.js` | - |
@@ -117,7 +127,7 @@ For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.cs
 | `img-dream-banner.webp` | Banner of the Dream board tab ("Dream board", transparent background, 1200 px wide, white inside like the Photos banner) |
 | `img-day-default.webp` | Default picture of the day page Polaroid when the day has no photo (yoga woman logo, white background like the Polaroid, about 600 px) |
 | `img-cover.webp`, `img-code.webp` | Cover page and code page |
-| `img-wx0` to `img-wx6.webp` | Weather icons, rose gold and pearl medallions (round, transparent corners, 320 px, since v112). 0 sun, 1 sun and cloud, 2 cloud alone (made from the rain cloud without drops), 3 rain with grey-blue cloud (was "sun and rain" before v112, no matching drawing), 4 rain with white cloud, 5 storm, 6 moon. Not used in the time statistics (colored circles and burnt-orange star, see `app-cal2.js`) |
+| `img-wx0` to `img-wx6.webp` | Weather icons, rose gold and pearl medallions (round, transparent corners, 320 px, since v112). 0 sun, 1 sun and cloud, 2 cloud alone (made from the rain cloud without drops), 3 rain with grey-blue cloud (was "sun and rain" before v112, no matching drawing), 4 rain with white cloud, 5 storm, 6 moon. Not used in the time statistics (colored circles and indigo star disc, see `app-cal2.js`) |
 | `img-act-fx / yx / px / tp / aq / wx / mx / et / sx.webp` | Activity icons (workout, yoga, plank, trampoline, aqua, walk, meditation, stretching, Spanish). `img-act-tm.webp` is the 30 min icon |
 | `img-mood-<code>.webp` (13 files) | Mood faces: ra Rayonnante, he Heureuse, ca Calme, fa Fatiguée, an Anxieuse, sp Spirituelle, mo Motivée, pe Pensive, no Nostalgique, ex Excitée, tr Triste, im Impatiente, re Reconnaissante |
 | `img-plage.webp`, `img-singe.webp` | Beach and monkeys icons (home card and day page card) |
@@ -125,6 +135,8 @@ For a **purely visual change** (colors, sizes, spacing, fonts) ask for `style.cs
 | `img-plank.webp`, `img-tramp.webp` | Plank and trampoline icons |
 | `img-dt-cat / family / other / arr / dep.webp` | Important-date icons |
 | `img-crystal.webp` | Crystals icon |
+| `img-crystal-medal.webp` | Crystal medallion on the Dream board (232 x 264 px) |
+| `img-act-60.webp`, `img-act-pr.webp` | 60 min and Pranayama icons (round, transparent, 420 px) |
 | `img-el.webp`, `img-wa.webp` | Electricity and water icons |
 | `img-mk.png` | Old monkey cut-out, still referenced by old CSS of the home page |
 
@@ -167,6 +179,21 @@ To change an image: same format, same file name, upload to replace it, then rais
 - Step 30: v90. Day page lock moved to the **same line as "Retour"**, on the right (flex row `.dlkrow`). When locked, "Retour", the day arrows, the swipe between days and the photo carousel still work; everything else is blocked. `app-day4.js` and `sw.js` at v90.
 - Step 31: v91. Day page lock: now fully at the right end of the "Retour" line (row `.dlkrow` forced to full width, lock `margin-left:auto`) and in **charcoal** (open: charcoal outline and icon on white; locked: charcoal gradient with white icon). `app-day4.js` and `sw.js` at v91.
 - Step 32: v92. Same charcoal lock on the **Dream board** and **My life** pages (`app-day4.js`, last block, key `ag-plk`). Files seen this step: `app-photos-tab.js`, `app-mylife.js`, `app-dream.js` (Dream board page `.dbd`, 2027 only) and `style-late.css`, none changed. `sw.js` at v92.
-- Steps v93 to v111 were not logged in this file (see the separate AGENDA-MAP-ajouts files). `sw.js` also lists `app-crystals0.js`, `app-crystals.js`, `app-crystals2.js`, `app-act60.js`, `app-home2.js`, `app-memlock.js`, `img-act-60.webp` and `img-crystal-medal.webp`.
-- Step 33: v112. Weather icons `img-wx0` to `img-wx6.webp` replaced by the new rose gold and pearl medallion set (round, 320 px). `img-wx2` (cloud alone) was made from the rain cloud with the drops removed; `img-wx3` is now rain with a grey-blue cloud (no "sun and rain" drawing in the new set). Images and `sw.js` only, no code change.
-- Step 34: v113. Day page (`app-day3.js`): the single "Objectifs" card is replaced by three cards **Entraînement**, **Espagnol** and **Méditation**; each shows its icons (faded when not ticked, lit when ticked) and has its own auto-growing notes zone (`dday.ne` / `ns` / `nm`, saved with `dsave()`). Locked pages (cadenas) also freeze these notes. `app-day3.js` and `sw.js` at v113.
+- v93: "Mes cristaux" page (`app-crystals.js`, `img-crystal-medal.webp`).
+- v94: "Belles associations" on crystal sheets.
+- v100: 60 min activity (`app-act60.js`).
+- v101: home page full-moon badge removed, larger tide (`app-home2.js`).
+- v102 / v103: Célestine and Flower agate added to the crystals.
+- v104: Memories lock (`app-memlock.js`).
+- v105: Cristals page (`app-crystals2.js`).
+- v106: associations of Agate rubanée corrected; "Ajouter une association" button always visible.
+- v107: `app-crystals0.js` (16 crystals added); code page dots in charcoal (`app-cover2.js`).
+- v108: search in Associations and 11 new ones; Pranayama and 3 activity rows (`app-act2.js`).
+- v109: + / Fermer on crystal sheet text boxes.
+- v110: "Les 12 grandes familles de bienfaits".
+- v111: associations folded with +.
+- v112: Weather icons `img-wx0` to `img-wx6.webp` replaced by the new rose gold and pearl medallion set (round, 320 px). `img-wx2` (cloud alone) was made from the rain cloud with the drops removed; `img-wx3` is now rain with a grey-blue cloud (no "sun and rain" drawing in the new set). Images and `sw.js` only, no code change.
+- v113: Day page (`app-day3.js`): the single "Objectifs" card is replaced by three cards **Entraînement**, **Espagnol** and **Méditation**; each shows its icons (faded when not ticked, lit when ticked) and has its own auto-growing notes zone (`dday.ne` / `ns` / `nm`, saved with `dsave()`). Locked pages (cadenas) also freeze these notes. `app-day3.js` and `sw.js` at v113.
+- v114: pastel palette for time statistics (`app-cal2.js`).
+- v115: `app-crystals0.js` and `app-crystals2.js` put back in `sw.js`.
+- v116: the same two files put back in `index.html`; all map files merged into this one.

@@ -197,3 +197,5 @@ To change an image: same format, same file name, upload to replace it, then rais
 - v114: pastel palette for time statistics (`app-cal2.js`).
 - v115: `app-crystals0.js` and `app-crystals2.js` put back in `sw.js`.
 - v116: the same two files put back in `index.html`; all map files merged into this one.
+
+- v117. Backup screen simplified: Sauvegarder downloads one zip (no parts, no share window); Restaurer still accepts old multi-part and json backups. `app-photos.js` edited.

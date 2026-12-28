@@ -350,62 +350,10 @@
     a.href=u;a.download=fn;document.body.appendChild(a);a.click();
     setTimeout(function(){URL.revokeObjectURL(u);a.remove()},120000);
   }
-  /* ---------- envoi de la sauvegarde : partager (Proton Drive, Drive, e-mail...) ou télécharger ---------- */
+  /* ---------- un seul fichier zip, dans Téléchargements ---------- */
   function markBackup(){
     try{localStorage.setItem('ag-lastbk',String(Date.now()))}catch(e){}
-    try{bkMsg='✓ Sauvegarde terminée.';ovUI();render()}catch(e){}
-  }
-  function downloadFiles(files,nPhotos){
-    files.forEach(function(f,i){
-      setTimeout(function(){
-        toast('Téléchargement '+(i+1)+' / '+files.length+'…');
-        saveBlob(f,f.name);
-        if(i===files.length-1)setTimeout(function(){
-          toast('');markBackup();
-          alert('Sauvegarde terminée : '+files.length+' fichier(s) zip'+(nPhotos?' ('+nPhotos+' photos originales)':'')+', dans les téléchargements du téléphone. Garde tous ces fichiers ensemble en lieu sûr (Google Drive, Proton Drive, ordinateur).');
-        },1500);
-      },i*2500);
-    });
-  }
-  function shareDialog(files,nPhotos){
-    var old=document.getElementById('phshare');if(old)old.remove();
-    var tot=files.reduce(function(a,f){return a+f.size},0),o=document.createElement('div');
-    /* Chrome refuse de partager des .zip ("Permission denied") : on les partage avec .txt à la fin du nom */
-    var sfiles=files.map(function(f){return new File([f],f.name+'.txt',{type:'text/plain'})});
-    o.id='phshare';
-    o.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box';
-    var bs='display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:14px;border-radius:26px;border:1.5px dashed #c48f97;background:#fff;color:#895a64;font:600 14px/1.2 sans-serif;letter-spacing:1px;text-transform:uppercase';
-    o.innerHTML='<div style="background:#faf8f6;border-radius:22px;padding:22px;max-width:340px;width:100%;font:15px/1.4 sans-serif;color:#444;text-align:center">'
-      +'<p style="margin:0 0 4px;font-size:18px">Sauvegarde prête</p>'
-      +'<p style="margin:0 0 12px;color:#895a64">'+files.length+' fichier(s) zip · '+fmt(tot)+(nPhotos?' · '+nPhotos+' photos originales':'')+'</p>'
-      +sfiles.map(function(f,i){return '<button id="phsh1-'+i+'" style="'+bs+';background:#895a64;color:#fff;border-style:solid;border-color:#895a64">'+(sfiles.length>1?'Partager partie '+(i+1)+' / '+sfiles.length:'Partager')+'</button>'}).join('')
-      +'<p style="margin:12px 0 0;font-size:12px;color:#999">Chrome n’accepte pas le partage de fichiers .zip : ils sont envoyés avec « .txt » à la fin du nom (ex. …partie1-sur-1.zip.txt). Garde-les tels quels, « Tout restaurer » les reconnaît.</p>'
-      +'<button id="phsh2" style="'+bs+'">Télécharger sur le téléphone</button>'
-      +'<button id="phsh3" style="'+bs+';border:0;background:transparent;color:#999">Fermer</button></div>';
-    document.body.appendChild(o);
-    /* v64 : Chrome refuse un partage de plus de 50 Mo ("Permission denied") : un bouton par partie (moins de 45 Mo chacune) */
-    var done={},nDone=0;
-    sfiles.forEach(function(f,i){
-      var b1=document.getElementById('phsh1-'+i),tries=0;
-      b1.onclick=function(){
-        /* un seul appel, directement dans le toucher (sinon Chrome refuse : "user gesture") */
-        var data=tries===0?{files:[f],title:'Sauvegarde agenda '+(i+1)+'/'+sfiles.length}:{files:[f]};
-        var p;
-        try{p=navigator.share(data)}catch(e){p=Promise.reject(e)}
-        p.then(function(){
-          if(!done[i]){done[i]=1;nDone++}
-          b1.textContent='✓ Partie '+(i+1)+' envoyée';b1.style.opacity='.55';
-          if(nDone===sfiles.length){o.remove();markBackup()}
-        }).catch(function(e){
-          if(e&&e.name==='AbortError')return;
-          tries++;
-          b1.textContent='Réessayer partie '+(i+1);
-          alert('Le partage n’a pas fonctionné.\nDétail : '+(e&&e.name?e.name:'?')+(e&&e.message?' – '+String(e.message).slice(0,160):'')+'\nTu peux réessayer, ou utiliser « Télécharger sur le téléphone ».');
-        });
-      };
-    });
-    document.getElementById('phsh2').onclick=function(){o.remove();downloadFiles(files,nPhotos)};
-    document.getElementById('phsh3').onclick=function(){o.remove()};
+    try{bkMsg='✓ Sauvegarde enregistrée dans Téléchargements.';ovUI();render()}catch(e){}
   }
   function buildBackupJSON(){
     var d={},ids={};
@@ -426,14 +374,14 @@
       return JSON.stringify({app:'agenda',v:1,t:new Date().toISOString(),d:d});
     });
   }
-  /* Tout exporter : uniquement des fichiers zip. Le 1er contient la sauvegarde (sauvegarde.json) */
-  window.agExportAll=function(maxBytes){
-    var MAX=(typeof maxBytes==='number'&&maxBytes>0)?maxBytes:45*1048576,list=listPhotos();
+  /* Sauvegarder : un zip avec sauvegarde.json et les photos originales */
+  window.agExportAll=function(){
+    var list=listPhotos();
     toast('Préparation…');
     buildBackupJSON().then(function(json){
       var jb=new Blob([json],{type:'application/json'});
       return jb.arrayBuffer().then(function(buf){
-        var parts=[],cur=[{name:'sauvegarde.json',blob:jb,crc:crc32(new Uint8Array(buf))}],size=jb.size,k=0;
+        var cur=[{name:'sauvegarde.json',blob:jb,crc:crc32(new Uint8Array(buf))}],k=0;
         return list.reduce(function(p,it){
           return p.then(function(){
             toast('Préparation des photos '+(++k)+' / '+list.length+'…');
@@ -441,21 +389,15 @@
               if(!b)return;
               return b.arrayBuffer().then(function(ab){
                 var e={name:it.name+'__'+it.id+'.'+extOf(b),blob:b,crc:crc32(new Uint8Array(ab))};
-                if(cur.length>1&&size+b.size>MAX){parts.push(cur);cur=[];size=0}
-                cur.push(e);size+=b.size;
+                                cur.push(e);
               });
             });
           });
         },Promise.resolve()).then(function(){
-          parts.push(cur);toast('');
           var d=new Date(),ds=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
-          var files=parts.map(function(en,i){
-            return new File([zipBlob(en)],'agenda-sauvegarde-'+ds+'-partie'+(i+1)+'-sur-'+parts.length+'.zip',{type:'application/zip'});
-          });
-          var canShare=false;
-          try{canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([files[0]],files[0].name+'.txt',{type:'text/plain'})]}))}catch(e){}
-          if(canShare)shareDialog(files,list.length);
-          else downloadFiles(files,list.length);
+          var name='agenda-sauvegarde-'+ds+'.zip';
+          saveBlob(new File([zipBlob(cur)],name,{type:'application/zip'}),name);
+          toast('');markBackup();
         });
       });
     }).catch(function(){toast('');alert('Impossible de préparer la sauvegarde.')});
@@ -546,7 +488,7 @@
     },Promise.resolve());
     /* 1) chercher la sauvegarde : dans un zip (sauvegarde.json) ou dans un ancien fichier .json */
     var find=classify.then(function(){
-      if(!js.length&&!zs.length){nothing=true;stop('Aucun fichier de sauvegarde reconnu. Choisis les fichiers zip de ta sauvegarde (tous en même temps).');return null}
+      if(!js.length&&!zs.length){nothing=true;stop('Aucun fichier de sauvegarde reconnu. Choisis le fichier zip de ta sauvegarde.');return null}
       return zs.reduce(function(p,f){
       return p.then(function(txt){
         if(txt)return txt;
@@ -578,17 +520,13 @@
 
   /* ---------- écran Sauvegarde (remplace l'ancien : 2 boutons seulement) ---------- */
   window.bkHTML=function(){
-    var c=bkCount(),lb=lastBk();
+    var lb=lastBk();
     var h='<div class="tmo" onclick="ovClose()"><div class="tmc nc" onclick="event.stopPropagation()"><div class="tmx"><span>Sauvegarde</span><button onclick="ovClose()">✕</button></div>';
-    h+='<p class="sub lft">Tes notes, photos, listes et dates sont gardées dans ce téléphone. Fais une sauvegarde de temps en temps pour ne rien perdre.</p>';
-    h+='<p class="sm">'+c[0]+' éléments · '+Math.round(c[1]/1024)+' Ko</p>';
     h+='<p class="sub">'+(lb?'Dernière sauvegarde : '+new Date(lb).toLocaleDateString('fr-CA',{day:'numeric',month:'long'}):'Aucune sauvegarde pour le moment.')+'</p>';
-    h+='<p class="sm" id="phst">Photos : calcul…</p>';
-    h+='<button class="addn" onclick="agExportAll()">Tout exporter</button>';
-    h+='<label class="addn alt">Tout restaurer<input type="file" multiple hidden onchange="agRestoreAll(this)"></label>';
-    h+='<p class="sub lft">« Tout exporter » télécharge ta sauvegarde et tes photos originales dans un ou plusieurs fichiers zip. Garde tous ces fichiers ensemble dans Google Drive ou sur un ordinateur. Pour tout remettre : télécharge d’abord les fichiers depuis Proton Drive sur le téléphone, puis « Tout restaurer » et choisis-les dans Téléchargements (pas directement dans Proton Drive), tous en même temps.</p>';
+    h+='<button class="addn" onclick="agExportAll()">Sauvegarder</button>';
+    h+='<p class="sm">Un fichier, dans Téléchargements</p>';
+    h+='<label class="addn alt">Restaurer<input type="file" multiple hidden onchange="agRestoreAll(this)"></label>';
     h+='<p class="bkm">'+esc(bkMsg)+'</p>';
-    setTimeout(paint,40);setTimeout(paint,400);
     return h+'</div></div>';
   };
 
